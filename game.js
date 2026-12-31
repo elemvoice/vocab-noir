@@ -85,7 +85,7 @@
     { id: 'deep_cover',   tab: 'undercover', title: 'DEEP COVER',  img: 'images/ach_deep_cover.png',   desc: 'Clear Mission 5 in Undercover', color: '#D97706' },
     { id: 'cold_nerve',   tab: 'undercover', title: 'COLD NERVE',  img: 'images/ach_cold_nerve.png',   desc: 'Clear Mission 10 in Undercover', color: '#B91C1C' },
     { id: 'pure_signal',  tab: 'undercover', title: 'PURE SIGNAL', img: 'images/ach_pure_signal.png',  desc: 'Clear an Undercover mission with 5/5 ideal replies', color: '#DC2626' },
-    { id: 'iron_mask',    tab: 'undercover', title: 'IRON MASK',   img: 'images/ach_iron_mask.png',    desc: 'Clear an Undercover mission at 0% suspicion', color: '#F59E0B' },
+    { id: 'iron_mask',    tab: 'undercover', title: 'IRON MASK',   img: 'images/ach_iron_mask..png',   desc: 'Clear an Undercover mission at 0% suspicion', color: '#F59E0B' },
     { id: 'second_shot',  tab: 'undercover', title: 'SECOND SHOT', img: 'images/ach_second_shot.png',  desc: 'Clear a mission right after Compromised Cover', color: '#D97706' },
     { id: 'ghost_agent',  tab: 'undercover', title: 'GHOST AGENT', img: 'images/ach_ghost_agent.png',  desc: 'Clear 5 different missions with zero trap replies', color: '#B91C1C' }
   ];
@@ -674,6 +674,7 @@
     if (avatarOpt) return;
     const optionBtn = e.target.closest('#options-grid button, #uc-options-grid button');
     if (optionBtn) return;
+    if (e.target.closest('#btn-rank-up-accept')) return;
     const target = e.target.closest('button, .mode-card, .profile-card, .icon-btn, .uc-mission-card, .daily-briefing-strip, .achievement-slot, .achievement-folder, .level-btn, .group-btn, .noir-select, .precinct-tab');
     if (target) {
       sfxClick();
@@ -860,6 +861,43 @@
   function hidePromotionBanner(containerId) {
     const banner = document.getElementById(containerId);
     if (banner) banner.classList.add('hidden');
+  }
+
+  // ---------------------------------------------------------------
+  // RANK-UP MODAL
+  // ---------------------------------------------------------------
+  function showRankUpModal(newRank) {
+    const modal = document.getElementById('rank-up-modal');
+    if (!modal || !newRank) return;
+    const idx = Number(newRank.index) || 0;
+    const avatarBox = document.getElementById('rank-up-avatar');
+    const avatarImg = document.getElementById('rank-up-avatar-img');
+    const nameEl = document.getElementById('rank-up-rank-name');
+    if (avatarBox) {
+      for (let i = 0; i < 10; i++) avatarBox.classList.remove('rank-frame-' + i);
+      avatarBox.classList.add('rank-frame-' + idx);
+      avatarBox.style.borderRadius = '50%';
+      avatarBox.style.overflow = 'hidden';
+    }
+    if (avatarImg) {
+      avatarImg.src = state.avatar || 'images/cat.png';
+      avatarImg.style.display = '';
+    }
+    if (nameEl) nameEl.textContent = newRank.name;
+    modal.classList.remove('hidden');
+  }
+
+  function hideRankUpModal() {
+    const modal = document.getElementById('rank-up-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  const btnRankUpAccept = document.getElementById('btn-rank-up-accept');
+  if (btnRankUpAccept) {
+    btnRankUpAccept.addEventListener('click', function () {
+      sfxClick();
+      hideRankUpModal();
+    });
   }
 
   // ---------------------------------------------------------------
@@ -1452,7 +1490,9 @@
       const modeRule = isHot
         ? 'You have 30 seconds per question. Each lifeline can be used once per round.'
         : 'No time limit. Lifelines can be used multiple times but cost points.';
-      const poolInfo = 'Group: ' + (state.group || '—') + ' — ' + (state.isDailyBriefing ? 'DAILY BRIEFING (5 questions, bonus XP)' : (state.length + ' questions'));
+      const poolInfo = state.isDailyBriefing
+        ? '5 questions, bonus XP'
+        : 'Group: ' + (state.group || '—') + ' — ' + state.length + ' questions';
       briefingContent.innerHTML =
         '<div class="briefing-plaque">' + poolInfo + '</div>' +
         '<div class="briefing-plaque">' + modeRule + '</div>' +
@@ -2053,6 +2093,7 @@
     if (newRankIndex > oldRankIndex) {
       showPromotionBanner('casefiles-promo-banner', 'casefiles-promo-banner-text', newRank);
       sfxPromotionFanfare();
+      showRankUpModal(newRank);
     }
 
     const finalScore = document.getElementById('final-score');
@@ -2474,10 +2515,7 @@
         card.innerHTML =
           '<div class="uc-locked-overlay">' +
             '<div class="uc-locked-lock">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
-                '<rect x="3" y="11" width="18" height="11" rx="2" />' +
-                '<path d="M7 11V7a5 5 0 0 1 10 0v4" />' +
-              '</svg>' +
+              '<img src="images/lock_undercover.png" class="mission-lock-img" alt="Locked" style="width:40px;height:40px;object-fit:contain;display:block;filter:drop-shadow(0 0 6px rgba(217, 119, 6, 0.55));">' +
               '<span>LOCKED</span>' +
             '</div>' +
           '</div>';
@@ -2903,6 +2941,7 @@
     if (newRankIndex > oldRankIndex) {
       showPromotionBanner('uc-promo-banner', 'uc-promo-banner-text', newRank);
       sfxPromotionFanfare();
+      showRankUpModal(newRank);
     }
 
     if (ucFinalScore) ucFinalScore.textContent = state.uc.missionScore;

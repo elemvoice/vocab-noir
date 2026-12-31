@@ -388,24 +388,26 @@ h1, h2, h3, .modal-title, .screen-title, .btn-main-label, .btn-sub-label,
   border-radius: 2px;
 }
 
-/* ========== PROFILE CARD (mini HUD, bottom-right) ========== */
+/* ========== PROFILE CARD (mini HUD, top-left, aligned with sound/settings) ========== */
 
 .profile-card {
   position: fixed;
-  bottom: clamp(12px, 2vw, 20px);
-  right: clamp(12px, 2vw, 20px);
+  top: clamp(12px, 2vw, 20px);
+  left: clamp(12px, 2vw, 20px);
+  right: auto;
+  bottom: auto;
   background: #1C1917;
   border: 2px solid #D97706;
   border-radius: 12px;
-  padding: clamp(6px, 1.2vw, 10px) clamp(12px, 2vw, 16px) clamp(6px, 1.2vw, 10px) clamp(6px, 1.2vw, 10px);
+  padding: clamp(3px, 0.6vw, 5px) clamp(9px, 1.4vw, 13px) clamp(3px, 0.6vw, 5px) clamp(3px, 0.6vw, 5px);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
   z-index: 1500;
-  box-shadow: 0 6px 0 #0a0a0a, 0 10px 20px rgba(0,0,0,0.6);
+  box-shadow: 0 4px 0 #0a0a0a, 0 8px 16px rgba(0,0,0,0.6);
   transition: transform 0.08s;
-  max-width: 230px;
+  max-width: 168px;
   box-sizing: border-box;
 }
 
@@ -416,8 +418,8 @@ h1, h2, h3, .modal-title, .screen-title, .btn-main-label, .btn-sub-label,
 /* Circular wrapper around the mini avatar — gets .rank-frame-N in JS.
    No default orange border so the rank bezel is the only ring. */
 .profile-hud-avatar {
-  width: clamp(38px, 5.5vw, 48px);
-  height: clamp(38px, 5.5vw, 48px);
+  width: clamp(32px, 4.6vw, 40px);
+  height: clamp(32px, 4.6vw, 40px);
   box-sizing: border-box;
   flex-shrink: 0;
   border-radius: 50%;
@@ -442,8 +444,8 @@ h1, h2, h3, .modal-title, .screen-title, .btn-main-label, .btn-sub-label,
 .profile-info {
   display: flex;
   flex-direction: column;
-  font-size: clamp(0.75rem, 1.3vw, 0.9rem);
-  line-height: 1.3;
+  font-size: clamp(0.7rem, 1.15vw, 0.82rem);
+  line-height: 1.25;
   min-width: 0;
 }
 
@@ -484,34 +486,36 @@ h1, h2, h3, .modal-title, .screen-title, .btn-main-label, .btn-sub-label,
   text-align: center;
   color: #E6DEC8;
   letter-spacing: 0.1em;
-  margin-bottom: clamp(16px, 3vh, 32px);
+  margin-bottom: clamp(10px, 2vh, 20px);
   text-shadow: 0 4px 12px rgba(0,0,0,0.8), 0 0 40px rgba(217, 119, 6, 0.25);
   line-height: 1.1;
 }
 
 /* ========== DAILY BRIEFING STRIP ========== */
 .daily-briefing-strip {
-  width: min(460px, 90vw);
+  width: min(386px, 75.6vw);
   background: #E6DEC8;
   color: #1C1917;
-  border: 3px solid #1C1917;
+  border: 3px solid #F59E0B;
   border-radius: 10px;
   padding: clamp(8px, 1.6vw, 12px) clamp(12px, 2.5vw, 20px);
-  margin-bottom: clamp(14px, 2.5vh, 22px);
+  margin-top: clamp(16px, 2.8vh, 26px);
+  margin-bottom: clamp(10px, 1.6vh, 14px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  box-shadow: 0 5px 0 #a89f8a, 0 8px 18px rgba(0,0,0,0.5);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.35), 0 5px 0 #a89f8a, 0 8px 18px rgba(0,0,0,0.5);
   position: relative;
   cursor: pointer;
   transition: transform 0.08s, box-shadow 0.08s, border-color 0.2s;
   animation: dailyPulse 2.4s ease-in-out infinite;
+  box-sizing: border-box;
 }
 
 .daily-briefing-strip:active {
   transform: translateY(2px);
-  box-shadow: 0 3px 0 #a89f8a, 0 4px 10px rgba(0,0,0,0.4);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.35), 0 3px 0 #a89f8a, 0 4px 10px rgba(0,0,0,0.4);
 }
 
 .daily-briefing-strip.filed {
@@ -522,8 +526,8 @@ h1, h2, h3, .modal-title, .screen-title, .btn-main-label, .btn-sub-label,
 }
 
 @keyframes dailyPulse {
-  0%, 100% { box-shadow: 0 5px 0 #a89f8a, 0 8px 18px rgba(0,0,0,0.5), 0 0 0 0 rgba(217, 119, 6, 0); }
-  50% { box-shadow: 0 5px 0 #a89f8a, 0 8px 18px rgba(0,0,0,0.5), 0 0 0 4px rgba(217, 119, 6, 0.28); }
+  0%, 100% { box-shadow: 0 0 14px rgba(245, 158, 11, 0.35), 0 5px 0 #a89f8a, 0 8px 18px rgba(0,0,0,0.5); }
+  50% { box-shadow: 0 0 22px rgba(245, 158, 11, 0.6), 0 5px 0 #a89f8a, 0 8px 18px rgba(0,0,0,0.5); }
 }
 
 .daily-briefing-left {
@@ -594,8 +598,14 @@ h1, h2, h3, .modal-title, .screen-title, .btn-main-label, .btn-sub-label,
 .menu-buttons {
   display: flex;
   flex-direction: column;
-  gap: clamp(14px, 2.5vh, 24px);
+  gap: clamp(10px, 1.8vh, 18px);
   width: min(460px, 90vw);
+}
+
+/* Secondary menu plates (Daily Briefing / Rankings) are narrower than mode cards */
+.precinct-board-btn {
+  width: min(386px, 75.6vw);
+  box-sizing: border-box;
 }
 
 .menu-btn {
@@ -1957,10 +1967,37 @@ h1, h2, h3, .modal-title, .screen-title, .btn-main-label, .btn-sub-label,
 }
 
 /* ========== PROFILE MODAL ========== */
+#profile-modal,
+.profile-modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: clamp(12px, 3vw, 32px);
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(3px);
+}
+
+#profile-modal.hidden,
+.profile-modal-overlay.hidden {
+  display: none !important;
+}
+
+/* Sub-modals opened FROM the profile modal must stay above it */
+#achievements-picker-modal,
+#avatar-picker-modal {
+  z-index: 10001;
+}
+
 .profile-modal-card {
   max-height: 90vh;
   overflow-y: auto;
   position: relative;
+  width: min(520px, 92vw);
+  max-width: min(520px, 92vw);
+  margin: 0;
   scrollbar-width: thin;
   scrollbar-color: #4a3f35 #1C1917;
   padding-top: 0;
@@ -2066,6 +2103,17 @@ h1, h2, h3, .modal-title, .screen-title, .btn-main-label, .btn-sub-label,
 .profile-avatar-circle:hover,
 .profile-avatar-circle:active {
   transform: scale(1.03);
+}
+
+/* Wrappers around rank avatars must never draw their own ring or clip the bezel */
+.profile-hud-avatar,
+.profile-avatar-col,
+.profile-avatar-circle,
+.board-avatar {
+  background-color: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
 }
 
 /* ========== 10 DISTINCT RANK FRAMES (high specificity, forced) ========== */
@@ -3050,6 +3098,113 @@ margin-top: 14px;
   .board-stats-mini { font-size: 0.58rem; }
 }
 
+/* ========== RANK-UP MODAL ========== */
+#rank-up-modal,
+.rank-up-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: clamp(16px, 4vw, 32px);
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(4px);
+}
+
+#rank-up-modal.hidden,
+.rank-up-overlay.hidden {
+  display: none !important;
+}
+
+.rank-up-card {
+  width: min(400px, 92vw);
+  max-width: min(400px, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: clamp(20px, 4vw, 32px) clamp(18px, 4vw, 30px) clamp(22px, 4vw, 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  background: linear-gradient(165deg, #23201C 0%, #1C1917 45%, #0F1115 100%);
+  border: 2px solid #F59E0B;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.rank-up-kicker {
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.62rem, 1.4vw, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #a89f8a;
+  text-transform: uppercase;
+}
+
+.rank-up-title {
+  font-family: 'Forum', serif;
+  font-size: clamp(1.9rem, 6vw, 2.7rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.05;
+  color: #F59E0B;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.8), 0 0 26px rgba(245, 158, 11, 0.5);
+  margin: 0 0 clamp(10px, 2vh, 16px);
+  text-transform: uppercase;
+}
+
+.rank-up-avatar-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: clamp(10px, 2vh, 16px);
+}
+
+.rank-up-avatar {
+  width: clamp(92px, 24vw, 124px);
+  height: clamp(92px, 24vw, 124px);
+}
+
+.rank-up-avatar > img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: #2a2520;
+}
+
+.rank-up-sub {
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #a89f8a;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.rank-up-rank-name {
+  font-family: 'Forum', serif;
+  font-size: clamp(1.15rem, 3.6vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #F5F5F4;
+  line-height: 1.2;
+  margin-bottom: clamp(14px, 2.6vh, 22px);
+  text-transform: uppercase;
+}
+
+.rank-up-accept-btn {
+  width: min(240px, 80%);
+  padding: 14px 20px;
+  font-family: 'Forum', serif;
+  font-size: clamp(1rem, 2.6vw, 1.2rem);
+  letter-spacing: 0.12em;
+}
+
 /* ========== RESPONSIVE ========== */
 
 @media (max-width: 420px) {
@@ -3057,7 +3212,7 @@ margin-top: 14px;
   .options-grid { grid-template-columns: 1fr; }
   .results-grid { grid-template-columns: 1fr; }
   .results-grid-4 { grid-template-columns: 1fr 1fr; }
-  .profile-card { max-width: 170px; }
+  .profile-card { max-width: 148px; }
   .timer-ring-wrapper { width: 56px; height: 56px; }
   .profile-header-split { gap: 12px; }
   .profile-avatar-circle { width: 80px; height: 80px; }
@@ -3071,4 +3226,72 @@ margin-top: 14px;
 @media (min-width: 768px) {
   .options-grid { grid-template-columns: 1fr 1fr; }
   .menu-buttons { width: min(520px, 80vw); }
+  .daily-briefing-strip,
+  .precinct-board-btn { width: min(437px, 67vw); }
+}
+
+/* Compact Casefiles column on phones so the 4th option never clips off-screen */
+@media (max-width: 480px) {
+  #screen-game {
+    padding: 58px 12px 10px;
+    justify-content: flex-start;
+  }
+
+  #screen-game .game-status-bar {
+    margin-bottom: 8px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  #screen-game .timer-ring-wrapper {
+    width: 50px;
+    height: 50px;
+  }
+
+  #screen-game #timer-digits {
+    font-size: 1.05rem;
+  }
+
+  #screen-game .status-badges {
+    gap: 6px;
+    font-size: 0.85rem;
+  }
+
+  #screen-game .status-badges span {
+    padding: 5px 10px;
+  }
+
+  #screen-game .evidence-card {
+    min-height: 0;
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+
+  #screen-game .sentence-text {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  #screen-game .lifelines-bar {
+    margin-bottom: 8px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  #screen-game .lifeline-btn {
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 8px;
+    font-size: 0.72rem;
+  }
+
+  #screen-game .options-grid {
+    gap: 8px;
+  }
+
+  #screen-game .options-grid button {
+    min-height: 46px;
+    padding: 10px 8px;
+    font-size: 0.82rem;
+  }
 }

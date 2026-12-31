@@ -1,0 +1,58 @@
+## Strict Token-Saving & Execution Rules for Cline
+- Modular Architecture (No Monoliths): Never put all code into one giant file.. Split projects into clean, modular files or separate Python modules) so future edits touch only 1 small file.
+- Direct File Reading Only: Read and edit files using native file tools (read_file, replace_in_file). NEVER run PowerShell/terminal commands (Select-String, Get-Content, grep) just to search or inspect code lines.
+- No Browser Auto-Tests: NEVER launch headless browsers (Playwright, Puppeteer) or take verification screenshots. The user tests everything manually in a regular browser.
+- Surgical Edits Only: Apply targeted diffs (replace_in_file). Never rewrite whole files when changing a few lines, and never leave // TODO or truncated placeholders.
+- No Fluff: Keep terminal commands minimal and communicate with the user briefly in Russian.
+- Auto-Clean Fixed Bugs: Whenever you fix any bug listed in the "Current Open Bugs" section below, immediately remove that fixed item from `.clinerules` via `replace_in_file` as part of the same task so this file never accumulates stale issues.
+
+## Project Identity & Stack
+- **Title**: `Vocab Noir` (never use old title `THE B2 CASEFILES`).
+- **Genre & Goal**: 1940s noir detective English vocabulary trainer (L.A. Noire / Sin City / Blacksad aesthetic) for private English study groups; mobile-first (`375px`–`430px+` & desktop), hosted on GitHub Pages, future Telegram Mini App.
+- **Stack**: Pure HTML5, CSS3, Vanilla JS (no build step, no frameworks). External CDNs only: Google Fonts (`Forum`, `Anonymous Pro`), `html2canvas@1.4.1`, `@supabase/supabase-js@2`.
+- **Language**: 100% English across all UI, buttons, modals, stamps, prompts, and reports.
+- **Cache Busting**: On ANY edit to CSS/JS, increment `?v=` query parameter in `index.html` (`style.css?v=...`, `questions.js?v=...`, `undercover.js?v=...`, `game.js?v=...`). Never rename files.
+
+## File Map (NEVER Read Entire Data Files!)
+- `questions.js` & `undercover.js`: **LARGE DATA FILES (thousands of lines). NEVER read them in full** — only inspect small line ranges if explicitly requested, to avoid burning context tokens.
+  - `questions.js`: `window.QUESTION_BANK = [...]` (no `const`). Entries have `{ id, groups: [...], target, sentences: [...], distractors: [...], hint }`. Populated for all 7 groups.
+  - `undercover.js`: `window.UNDERCOVER_MISSIONS = [...]` (no `const`). 10 missions per group (`m1`–`m10` for `B2 Adults`, plus prefixed `alice_m*`, `tim_m*`, `nikita_m*`, `b2start_m*`, `b1_m*`, `a2_m*`), 5 sequential steps each (`ideal`, `neutral`, `trap`).
+- `index.html`: Screen markup, modals (`#profile-modal`, Achievements Picker, Settings, Detective Rankings, Portrait Picker), `<audio id="bg-music" src="sounds/music.mp3" loop>`, CDN scripts, versioned CSS/JS links.
+- `style.css`: Noir theme (`#0F1115` charcoal bg, `#E6DEC8` kraft cards with `#1C1917` text, `#D97706`/`#F59E0B` amber, `#B91C1C`/`#DC2626` red stamps, `#059669` green), `clamp()` responsive layout, SVG circular timer, report slide-out animation, 10 metallic avatar rank frames (`.rank-frame-0`..`.rank-frame-9`).
+- `game.js`: Save migration, `ensureStats()`, Web Audio API synth, study group filtering, Casefiles, Daily Briefing, Undercover, 10-rank progression, 14 achievements, mistake report + `html2canvas` PNG export, Supabase sync & Rankings.
+- `images/` & `sounds/` (case-sensitive for GitHub Pages!):
+  - `images/bg.PNG`, `images/bg-mobile.PNG` (uppercase `.PNG`!)
+  - Avatars: `images/cat.png`, `images/girl1.png`, `images/girl2.png`, `images/man1.png`, `images/man2.png`, `images/man3.png`
+  - NPCs: `images/npc_vance.png`, `images/npc_vivian.png`, `images/npc_hawthorne.png`, `images/npc_miles.png`, `images/npc_clara.png`, `images/npc_whiskers.png`, `images/npc_thorne.png`, `images/npc_orlova.png`, `images/npc_bella.png`, `images/npc_sterling.png`
+  - 14 Achievements (`1:1` square `.png`): `images/ach_first_case.png`, `ach_sharp_eye.png`, `ach_clean_sweep.png`, `ach_quick_draw.png`, `ach_night_watch.png`, `ach_daily_habit.png`, `ach_bureau_chief.png`, `ach_first_lead.png`, `ach_deep_cover.png`, `ach_cold_nerve.png`, `ach_pure_signal.png`, `ach_iron_mask.png`, `ach_second_shot.png`, `ach_ghost_agent.png`
+  - Audio: `sounds/music.mp3`, `sounds/catvoice.mp3`, `sounds/girl1voice.mp3`, `sounds/girl2voice.mp3`, `sounds/man1voice.mp3`, `sounds/man2voice.mp3`, `sounds/man3voice.mp3`
+
+## Save Protection & Persistence (`localStorage` + Supabase)
+- **Exact Immutable Keys** (NEVER rename; always merge new fields with defaults via `ensureStats()` / settings loader):
+  - `vocab_noir_profile`: `{ playerId, name, avatar }` (auto-generates unique `playerId` if missing).
+  - `vocab_noir_settings`: `{ musicOn, sfxOn, group }` (`group` defaults to `""` — NO default group on first launch, NO `?group=` URL pre-selection; player must select from `["A2 Mon Fri", "B1 Mon Fri", "B2 Start", "B2 Adults", "Alice", "Tim", "Nikita"]`).
+  - `vocab_noir_stats`: flat object (`hotLeadsSolved`, `stakeoutsFinished`, `correct`, `total`, `totalTime`, `bestStreak`, `highestScore`, `totalPoints`, `consecutiveCorrect`, `dailyBriefingsCompleted`, `dailyBriefingLastDate`, `stakeoutHighAccCount`, `ucMissionsCompleted`, `ucCoverBlowns`, `ucIdealChoices`, `ucTotalChoices`, `ucLowestFinalSuspicion`, `ucHighestMissionScore`, `ucClearedMissions`, `ucZeroTrapMissions`, `ucLastFailedMissionId`, `unlockedAchievements`, `pinnedAchievements: [null, null, null]`).
+- Keep `migrateLegacySaves()` (`b2casefiles_*_v1` -> `vocab_noir_*`) intact at startup.
+- **Supabase**: `https://lfycgilphcbfafkhamvl.supabase.co` (`players` table, RLS + `anon` GRANT active). Always save to `localStorage` FIRST; wrap `syncPlayerToSupabase()` in `try { ... } catch {}` so network issues never block gameplay.
+
+## Design, Audio & Mechanics Invariants
+- **Fonts**: `'Forum'` for menus, headings, buttons, modals, rank titles, achievement titles; `'Anonymous Pro'` for sentences, options, dialogue, descriptions, stats, mistake reports.
+- **UI Strict Rules**:
+  - All stat labels must be bright white (`#FFFFFF` / `#F5F5F4`).
+  - Disable focus rings: `outline: none; -webkit-tap-highlight-color: transparent;`.
+  - NEVER use `shake` animations or horizontal overflow (`max-width: 100vw; overflow-x: hidden; touch-action: manipulation;`).
+  - No one-off rank on round-end screen (only show `PROMOTED TO [RANK]` banner + 5-note ascending Web Audio fanfare when cumulative rank index increases).
+  - Avatar click: `navigator.vibrate?.(15)` + voice line ONLY (NO `sfxClick()`). Answer option click: `navigator.vibrate?.(8)` ONLY (NO `sfxClick()`). Answer check: `12ms` correct/ideal, `[25, 35, 25]` wrong/trap.
+- **Game Modes & Economy**:
+  - Balanced at `~4,500–5,000 pts` per 20-question equivalent.
+  - **10 Cumulative Ranks (`0` to `500,000+` pts)**: `0: Street Informant (0)`, `1: Rookie Patrolman (5,000)`, `2: Night Beat Cop (15,000)`, `3: Desk Sergeant (35,000)`, `4: Shadow Sleuth (70,000)`, `5: Private Eye (120,000)`, `6: Precinct Detective (180,000)`, `7: Homicide Inspector (260,000)`, `8: The Grey Ghost (360,000)`, `9: Chief of the Bureau (500,000+)`. Each rank applies `.rank-frame-0`..`.rank-frame-9` (pure metallic bezels, NO `::after` text/stars) to the circular avatar in Profile, top-left Mini-HUD, and Rankings.
+  - **Casefiles**: `Hot Lead` (30s SVG timer, 1x hints) vs `Stakeout` (no timer, unlimited paid hints; pre-selected if `0` games played); speed bonus `+200`..`+40`, streak `x1/x2/x3`, hints (`Definition -50`, `50/50 -100`) locked on Q1.
+  - **Daily Briefing**: Main menu strip (highlighted warm amber `#F59E0B` until filed); deterministic 5-question seed from local `YYYY-MM-DD`; stamps red `FILED` on completion.
+  - **Undercover**: Sequential mission unlock per group (evaluated by 0-based index in filtered group list, NOT hardcoded `'m1'`/`'m5'`/`'m10'`); clear condition: finish step 5 without hitting `100%` suspicion AND (`finalSuspicion <= 75%` OR `idealCount >= 3`). Fixed step order `1->5` (shuffle options only); `ideal` does not reduce suspicion; progressive starting suspicion; `COMPROMISED COVER` (`+5%` start suspicion on immediate retry after `COVER BLOWN`); 5-dot Lead Line; mistake report logs `TRAP` and `WEAK LEAD` (`neutral`) without spoiling `Correct option:`.
+  - **14 Achievements**: 7 Casefiles (`first_case`, `sharp_eye`, `clean_sweep`, `quick_draw`, `night_watch`, `daily_habit`, `bureau_chief`) + 7 Undercover (`first_lead`, `deep_cover`, `cold_nerve`, `pure_signal`, `iron_mask`, `second_shot`, `ghost_agent`); 3 clickable showcase slots in `#profile-modal`.
+
+## Current Open Bugs
+- Delete `test_bot_%` rows from Supabase (`delete from public.players where player_id like 'test_bot_%';`) before student launch.
+
+## Future Roadmap (Post-v1.0)
+- **Mode 3 (`Alibi Cracker`)**: 4–5 sentence suspect testimony + 5 HTML/CSS paper clues (3 judge strikes) + masked manual B2 phrase input with Levenshtein typo tolerance & `Reveal 2 Letters (-50 pts)` hint (`~4,500–5,000 pts` per 10 cases).

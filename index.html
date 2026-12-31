@@ -11,7 +11,7 @@
   <!-- html2canvas CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
   <audio id="bg-music" src="sounds/music.mp3" loop></audio>
@@ -79,6 +79,20 @@
 
   <section id="screen-menu" class="screen active">
     <h1 class="main-title">VOCAB NOIR</h1>
+    <div class="menu-buttons">
+      <button id="btn-game-1" class="tactile-btn menu-btn amber-glow">
+        <span class="btn-main-label">CASEFILES</span>
+        <span class="btn-sub-label">Vocabulary Investigation</span>
+      </button>
+      <button id="btn-game-2" class="tactile-btn menu-btn amber-glow">
+        <span class="btn-main-label">UNDERCOVER</span>
+        <span class="btn-sub-label">Dialogue Infiltration</span>
+      </button>
+      <button id="btn-game-3" class="tactile-btn menu-btn disabled" disabled>
+        <span class="btn-main-label">ALIBI CRACKER</span>
+        <span class="btn-sub-label">🔒 Coming Soon — Under Investigation</span>
+      </button>
+    </div>
     <div class="daily-briefing-strip" id="daily-briefing-strip">
       <div class="daily-briefing-left">
         <span class="daily-briefing-label">DAILY BRIEFING</span>
@@ -90,24 +104,10 @@
         <span id="daily-briefing-status" class="daily-briefing-status">PENDING</span>
       </div>
     </div>
-    <div class="menu-buttons">
-      <button id="btn-game-1" class="tactile-btn menu-btn amber-glow">
-        <span class="btn-main-label">CASEFILES</span>
-        <span class="btn-sub-label">Vocabulary Investigation</span>
-      </button>
-      <button id="btn-game-2" class="tactile-btn menu-btn amber-glow">
-        <span class="btn-main-label">UNDERCOVER</span>
-        <span class="btn-sub-label">Dialogue Infiltration</span>
-      </button>
-      <button id="btn-game-3" class="tactile-btn menu-btn disabled" disabled>
-        <span class="btn-main-label">COMING SOON</span>
-        <span class="btn-sub-label">🔒 Alibi Cracker — Under Investigation</span>
-      </button>
-      <button id="btn-precinct-board" class="tactile-btn menu-btn precinct-board-btn">
-        <span class="btn-main-label">RANKINGS</span>
-        <span class="btn-sub-label">Detective Leaderboard</span>
-      </button>
-    </div>
+    <button id="btn-precinct-board" class="tactile-btn menu-btn precinct-board-btn">
+      <span class="btn-main-label">RANKINGS</span>
+      <span class="btn-sub-label">Detective Leaderboard</span>
+    </button>
   </section>
 
   <!-- ========== CASE SETUP SCREEN ========== -->
@@ -396,15 +396,13 @@
   </div>
 
   <!-- ========== PROFILE MODAL ========== -->
-
-<div class="modal-card profile-modal-card">
+  <div id="profile-modal" class="profile-modal-overlay hidden">
+    <div class="modal-card profile-modal-card">
       <div class="profile-header-bar">
         <h2 class="modal-title profile-modal-title">DETECTIVE PROFILE</h2>
         <button id="btn-profile-close" class="close-modal-btn" aria-label="Close profile">✕</button>
       </div>
 
-
-      <h2 class="modal-title">DETECTIVE PROFILE</h2>
       <div class="profile-header-split">
         <div class="profile-avatar-col">
           <div id="profile-avatar-btn" class="profile-avatar-circle" title="Change portrait">
@@ -442,6 +440,8 @@
           <span class="tab-lock">🔒</span> ALIBI CRACKER
         </button>
       </div>
+    </div>
+  </div>
 
   <!-- ========== ACHIEVEMENTS PICKER MODAL ========== -->
 
@@ -494,11 +494,26 @@
     </div>
   </div>
 
+  <!-- ========== RANK-UP MODAL ========== -->
+  <div id="rank-up-modal" class="rank-up-overlay hidden">
+    <div class="modal-card rank-up-card">
+      <span class="rank-up-kicker">BUREAU DISPATCH</span>
+      <h2 class="rank-up-title">PROMOTED!</h2>
+      <div class="rank-up-avatar-wrap">
+        <div id="rank-up-avatar" class="rank-up-avatar rank-frame-0">
+          <img id="rank-up-avatar-img" src="images/cat.png" alt="Detective portrait" onerror="this.style.display='none'">
+        </div>
+      </div>
+      <p class="rank-up-sub">NEW RANK</p>
+      <div id="rank-up-rank-name" class="rank-up-rank-name">Street Informant</div>
+      <button id="btn-rank-up-accept" class="tactile-btn primary-btn rank-up-accept-btn">ACCEPT</button>
+    </div>
+  </div>
+
   <!-- scripts -->
-   <!-- scripts -->
-  <script src="questions.js?v=16"></script>
-  <script src="undercover.js?v=16"></script>
+  <script src="questions.js?v=17"></script>
+  <script src="undercover.js?v=17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="game.js?v=16"></script>
+  <script src="game.js?v=18"></script>
 </body>
 </html>
