@@ -2632,14 +2632,14 @@
       const unlocked = isMissionUnlocked(index, cleared);
       const isCleared = cleared.indexOf(mission.id) !== -1;
       const avatarSrc = normalizeMissionAvatar(mission);
-      const missionLabel = 'MISSION ' + (index + 1);
+      const missionNumber = '<span class="uc-mission-num">' + (index + 1) + '</span>';
 
       if (unlocked) {
         card.innerHTML =
+          missionNumber +
           '<div class="uc-mission-portrait">' +
             '<img src="' + escapeHtml(avatarSrc) + '" alt="' + escapeHtml(mission.characterName || 'Character') + '" onerror="this.alt=\'NPC\'">' +
           '</div>' +
-          '<div class="uc-mission-title">' + missionLabel + '</div>' +
           '<div class="uc-mission-name">' + escapeHtml(mission.characterName || mission.title || 'Unknown') + '</div>' +
           (isCleared ? '<span class="uc-mission-badge">CLEARED</span>' : '');
         card.addEventListener('click', function () {
@@ -2648,11 +2648,11 @@
       } else {
         card.classList.add('uc-locked');
         card.innerHTML =
+          missionNumber +
           '<div class="uc-mission-portrait uc-mission-portrait-locked">' +
             '<img src="images/lock_undercover.png" class="mission-lock-img" alt="Locked">' +
           '</div>' +
-          '<div class="uc-mission-title">' + missionLabel + '</div>' +
-          '<div class="uc-mission-name">LOCKED</div>';
+          '<div class="uc-mission-name">CLASSIFIED</div>';
         card.addEventListener('click', function (e) {
           e.preventDefault();
           vibrate(8);

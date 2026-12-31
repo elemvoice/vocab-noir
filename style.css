@@ -717,69 +717,11 @@ body:not(.in-menu) .profile-card {
   box-sizing: border-box;
   width: 100%;
   max-width: min(460px, 92vw);
-  padding: clamp(14px, 2.6vw, 22px) clamp(14px, 2.6vw, 26px);
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: clamp(10px, 2.2vw, 16px);
-  border: none;
-  border-bottom: 4px solid #B45309;
-  text-align: left;
-}
-
-.menu-mode-icon {
-  width: 38px;
-  height: 38px;
-  object-fit: contain;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  mix-blend-mode: multiply;
-  filter: grayscale(1) invert(1) contrast(1.8);
-  opacity: 0.85;
-  flex-shrink: 0;
-  display: block;
-  pointer-events: none;
-}
-
-/* Dark locked plate (Coming Soon): screen blend keeps the icon luminous, no filter */
-.menu-btn.disabled .menu-mode-icon,
-.menu-btn:disabled .menu-mode-icon {
-  mix-blend-mode: screen;
-  filter: none;
-  opacity: 0.65;
-}
-
-.menu-btn-text {
+  padding: clamp(16px, 3vw, 26px) clamp(16px, 3vw, 30px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-}
-
-/* Original flat menu typography: crisp Forum, no strokes, no blurry shadows */
-.menu-btn .btn-main-label {
-  font-family: 'Forum', serif;
-  font-size: clamp(22px, 5.8vw, 27px);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #1C1917;
-  text-shadow: none;
-  -webkit-text-stroke: 0;
-}
-
-.menu-btn .btn-sub-label {
-  font-family: 'Anonymous Pro', monospace;
-  font-size: clamp(0.8rem, 1.5vw, 0.95rem);
-  opacity: 0.85;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: #1C1917;
+  gap: 4px;
 }
 
 .btn-main-label {
@@ -795,40 +737,15 @@ body:not(.in-menu) .profile-card {
   letter-spacing: 0.03em;
 }
 
-/* Original flat amber from the first builds: solid #D97706, hard bottom edge, no gradient */
+/* Original flat amber from 20dd199: solid #D97706, no gradient, no border */
 .amber-glow {
   background: #D97706;
   color: #0F1115;
-  border: none;
-  border-bottom: 4px solid #B45309;
-  box-shadow: 0 6px 0 #92400E, 0 10px 22px rgba(0,0,0,0.6), 0 0 24px rgba(217, 119, 6, 0.35);
+  box-shadow: 0 8px 0 #7a4400, 0 12px 28px rgba(0,0,0,0.7), 0 0 28px rgba(217, 119, 6, 0.4);
 }
 
-.amber-glow:active:not(:disabled) {
-  transform: translateY(4px);
-  border-bottom: 2px solid #B45309;
-  box-shadow: 0 2px 0 #92400E, 0 5px 12px rgba(0,0,0,0.5);
-}
-
-/* Locked mode (Coming Soon): dark noir plate with amber-white title, stays inside screen */
-.menu-btn.disabled,
-.menu-btn:disabled {
-  opacity: 1;
-  background: #1C1917;
-  border: 2px solid #4a3f35;
-  box-shadow: 0 6px 0 #0a0a0a, 0 10px 20px rgba(0,0,0,0.55);
-}
-
-.menu-btn.disabled .btn-main-label,
-.menu-btn:disabled .btn-main-label {
-  color: #FDE68A;
-  text-shadow: none;
-}
-
-.menu-btn.disabled .btn-sub-label,
-.menu-btn:disabled .btn-sub-label {
-  color: #E6DEC8;
-  opacity: 0.85;
+.amber-glow:active {
+  box-shadow: 0 2px 0 #7a4400, 0 6px 14px rgba(0,0,0,0.5);
 }
 
 /* ========== SETUP SCREEN ========== */
@@ -1333,7 +1250,7 @@ body:not(.in-menu) .profile-card {
   min-height: 100dvh;
   height: 100dvh;
   max-height: 100dvh;
-  padding: 74px clamp(10px, 3vw, 24px) 10px;
+  padding: 68px clamp(10px, 3vw, 24px) 10px;
   justify-content: flex-start;
   overflow: hidden;
 }
@@ -1395,13 +1312,13 @@ body:not(.in-menu) .profile-card {
   color: #1C1917;
   border: 3px solid #a89f8a;
   border-radius: 10px;
-  padding: 6px;
+  padding: 3px 5px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.08s;
   box-shadow: 0 4px 0 #a89f8a, 0 6px 14px rgba(0,0,0,0.4);
   position: relative;
@@ -1422,9 +1339,9 @@ body:not(.in-menu) .profile-card {
   cursor: pointer;
   opacity: 1;
   min-height: 0;
-  padding: 6px;
+  padding: 3px 5px;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   overflow: hidden;
   box-shadow: 0 4px 0 rgba(217, 119, 6, 0.25), 0 8px 18px rgba(0,0,0,0.55);
 }
@@ -1468,12 +1385,25 @@ body:not(.in-menu) .profile-card {
   filter: drop-shadow(0 0 6px rgba(217, 119, 6, 0.55));
 }
 
+.uc-mission-num {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  font-family: 'Forum', serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  color: #DC2626;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
 .uc-mission-portrait {
   aspect-ratio: 1 / 1;
-  width: clamp(34px, 10.5vw, 56px);
-  height: clamp(34px, 10.5vw, 56px);
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 3px solid #1C1917;
+  border: 2px solid #1C1917;
   overflow: hidden;
   flex-shrink: 0;
   background: #2a2520;
@@ -1523,10 +1453,10 @@ body:not(.in-menu) .profile-card {
 }
 
 .uc-mission-name {
-  font-size: clamp(0.6rem, 2.5vw, 0.82rem);
+  font-size: clamp(0.55rem, 2.1vw, 0.78rem);
   font-weight: 700;
   color: #1C1917;
-  line-height: 1.15;
+  line-height: 1.05;
   max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
