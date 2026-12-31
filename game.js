@@ -85,7 +85,7 @@
     { id: 'deep_cover',   tab: 'undercover', title: 'DEEP COVER',  img: 'images/ach_deep_cover.png',   desc: 'Clear Mission 5 in Undercover', color: '#D97706' },
     { id: 'cold_nerve',   tab: 'undercover', title: 'COLD NERVE',  img: 'images/ach_cold_nerve.png',   desc: 'Clear Mission 10 in Undercover', color: '#B91C1C' },
     { id: 'pure_signal',  tab: 'undercover', title: 'PURE SIGNAL', img: 'images/ach_pure_signal.png',  desc: 'Clear an Undercover mission with 5/5 ideal replies', color: '#DC2626' },
-    { id: 'iron_mask',    tab: 'undercover', title: 'IRON MASK',   img: 'images/ach_iron_mask..png',   desc: 'Clear an Undercover mission at 0% suspicion', color: '#F59E0B' },
+    { id: 'iron_mask',    tab: 'undercover', title: 'IRON MASK',   img: 'images/ach_iron_mask.png',    desc: 'Clear an Undercover mission at 0% suspicion', color: '#F59E0B' },
     { id: 'second_shot',  tab: 'undercover', title: 'SECOND SHOT', img: 'images/ach_second_shot.png',  desc: 'Clear a mission right after Compromised Cover', color: '#D97706' },
     { id: 'ghost_agent',  tab: 'undercover', title: 'GHOST AGENT', img: 'images/ach_ghost_agent.png',  desc: 'Clear 5 different missions with zero trap replies', color: '#B91C1C' }
   ];
@@ -274,6 +274,7 @@
         stakeoutHighAccCount: 0,
         ucZeroTrapMissions: [],
         unlockedAchievements: [],
+        unseenAchievements: [],
         pinnedAchievements: [null, null, null]
       };
       saveStats(stats);
@@ -294,6 +295,7 @@
     if (typeof stats.stakeoutHighAccCount !== 'number') stats.stakeoutHighAccCount = 0;
     if (!Array.isArray(stats.ucZeroTrapMissions)) stats.ucZeroTrapMissions = [];
     if (!Array.isArray(stats.unlockedAchievements)) stats.unlockedAchievements = [];
+    if (!Array.isArray(stats.unseenAchievements)) stats.unseenAchievements = [];
     if (!Array.isArray(stats.pinnedAchievements) || stats.pinnedAchievements.length !== 3) {
       stats.pinnedAchievements = [null, null, null];
     }
@@ -396,6 +398,23 @@
     if (navigator.vibrate) {
       try { navigator.vibrate(ms); } catch (e) { /* ignore */ }
     }
+  }
+
+  // ---------------------------------------------------------------
+  // NOIR TOAST (compact top notification, replaces alert())
+  // ---------------------------------------------------------------
+  let noirToastTimer = null;
+
+  function showNoirToast(message) {
+    const el = document.getElementById('noir-toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('show');
+    if (noirToastTimer) clearTimeout(noirToastTimer);
+    noirToastTimer = setTimeout(function () {
+      el.classList.remove('show');
+      noirToastTimer = null;
+    }, 2500);
   }
 
   function sfxClick() {
@@ -750,7 +769,7 @@
   if (welcomeSubmit) {
     welcomeSubmit.addEventListener('click', function () {
       if (!state.group || VALID_GROUPS.indexOf(state.group) === -1) {
-        alert('Please select your Study Group first.');
+        showNoirToast('Please select your Study Group first.');
         return;
       }
       const rawName = welcomeNameInput ? welcomeNameInput.value.trim() : '';
@@ -825,6 +844,7 @@
     }
 
     renderAchievementShowcase();
+    updateUnseenBadge();
   }
 
   // Subtle rank-tier tint for the HUD rank title text
@@ -907,8 +927,26 @@
     const stats = ensureStats();
     if (stats.unlockedAchievements.indexOf(id) !== -1) return false;
     stats.unlockedAchievements.push(id);
+    if (stats.unseenAchievements.indexOf(id) === -1) {
+      stats.unseenAchievements.push(id);
+    }
     saveStats(stats);
+    updateUnseenBadge();
     return true;
+  }
+
+  function updateUnseenBadge() {
+    const badge = document.getElementById('profile-ach-badge');
+    if (!badge) return;
+    const stats = ensureStats();
+    const unseen = stats.unseenAchievements || [];
+    if (unseen.length > 0) {
+      badge.textContent = String(unseen.length);
+      badge.classList.remove('hidden');
+    } else {
+      badge.textContent = '';
+      badge.classList.add('hidden');
+    }
   }
 
   function isAchievementUnlocked(id) {
@@ -922,11 +960,13 @@
     const stats = ensureStats();
     const pins = stats.pinnedAchievements || [null, null, null];
     const unlockedCount = (stats.unlockedAchievements || []).length;
+    const unseenCount = (stats.unseenAchievements || []).length;
 
     slots.forEach(function (slot, i) {
       const pinnedId = pins[i];
       const ach = pinnedId ? getAchievementById(pinnedId) : null;
       slot.classList.remove('unlocked', 'empty', 'locked');
+      slot.classList.toggle('ach-unseen-pulse', i < unseenCount);
       slot.innerHTML = '';
       if (ach && isAchievementUnlocked(ach.id)) {
         slot.classList.add('unlocked');
@@ -1072,6 +1112,13 @@
         try { syncPlayerToSupabase(); } catch (e) {}
       });
     }
+
+    if (!unlocked) {
+      div.addEventListener('click', function () {
+        vibrate(8);
+        showNoirToast('Unlock this achievement first.');
+      });
+    }
     return div;
   }
 
@@ -1158,6 +1205,13 @@
 
   function closeProfileModal() {
     if (profileModal) profileModal.classList.add('hidden');
+    const stats = ensureStats();
+    if (Array.isArray(stats.unseenAchievements) && stats.unseenAchievements.length) {
+      stats.unseenAchievements = [];
+      saveStats(stats);
+    }
+    updateUnseenBadge();
+    renderAchievementShowcase();
   }
 
   function openAvatarPicker() {
@@ -1231,6 +1285,10 @@
         '<div class="stat-card"><span>Ideal Choice Rate</span><strong>' + idealRate + '%</strong></div>' +
         '<div class="stat-card"><span>Lowest Final Suspicion</span><strong>' + lowestSusp + '%</strong></div>' +
         '<div class="stat-card"><span>Highest Mission Score</span><strong>' + stats.ucHighestMissionScore + '</strong></div>';
+    } else if (tab === 'alibi') {
+      container.innerHTML =
+        '<div class="stat-card stat-wide"><span>Alibi Cracker</span><strong>COMING SOON</strong></div>' +
+        '<div class="stat-card stat-wide"><span>Status</span><strong>UNDER INVESTIGATION</strong></div>';
     } else {
       const accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
       const avgTime = stats.total > 0 ? (stats.totalTime / stats.total).toFixed(2) : '0.00';
@@ -1316,10 +1374,18 @@
     ucResults: document.getElementById('screen-uc-results')
   };
 
+  const ACTIVE_GAME_SCREENS = ['game', 'ucGame', 'alibiGame'];
+  const profileCardEl = document.getElementById('btn-profile');
+  const btnQuitActive = document.getElementById('btn-quit-active');
+
   function showScreen(name) {
     Object.keys(screens).forEach((k) => {
       if (screens[k]) screens[k].classList.toggle('active', k === name);
     });
+    const inMenu = name === 'menu';
+    document.body.classList.toggle('in-menu', inMenu);
+    if (profileCardEl) profileCardEl.classList.toggle('hidden', !inMenu);
+    if (btnQuitActive) btnQuitActive.classList.toggle('hidden', ACTIVE_GAME_SCREENS.indexOf(name) === -1);
   }
 
   function isInGame() {
@@ -1396,7 +1462,7 @@
       const stats = ensureStats();
       const today = todayLocalDateString();
       if (stats.dailyBriefingLastDate === today) {
-        alert('Daily Briefing already filed. Come back after midnight.');
+        showNoirToast('Daily Briefing already filed. Come back after midnight.');
         return;
       }
       startDailyBriefing();
@@ -1452,8 +1518,8 @@
 
   if (btnProceed) {
     btnProceed.addEventListener('click', function () {
-      if (!state.mode) { alert('Please select a mode first.'); return; }
-      if (!state.length) { alert('Please select a question count first.'); return; }
+      if (!state.mode) { showNoirToast('Please select a mode first.'); return; }
+      if (!state.length) { showNoirToast('Please select a question count first.'); return; }
       openBriefingModal();
     });
   }
@@ -1660,7 +1726,7 @@
   }
 
   function showComingSoonNotice() {
-    alert('CASE FILES UNDER INVESTIGATION — COMING SOON');
+    showNoirToast('CASE FILES UNDER INVESTIGATION — COMING SOON');
   }
 
   function buildRoundQuestions() {
@@ -1936,11 +2002,38 @@
     }, 1000);
   }
 
+  function pauseTimer() {
+    if (state.timer) {
+      clearInterval(state.timer);
+      state.timer = null;
+      state._timerPaused = true;
+    }
+  }
+
+  function resumePausedTimer() {
+    if (!state._timerPaused) return;
+    state._timerPaused = false;
+    if (state.answered || state.timeLeft <= 0) return;
+    state.timer = setInterval(function () {
+      if (state.answered) return;
+      state.timeLeft -= 1;
+      updateTimerDisplay(state.timeLeft);
+      if (state.timeLeft <= 5 && state.timeLeft > 0) {
+        sfxTick();
+      }
+      if (state.timeLeft <= 0) {
+        clearTimer();
+        handleTimeout();
+      }
+    }, 1000);
+  }
+
   function clearTimer() {
     if (state.timer) {
       clearInterval(state.timer);
       state.timer = null;
     }
+    state._timerPaused = false;
     if (timerRingWrapper) timerRingWrapper.classList.remove('timer-urgent');
   }
 
@@ -2208,8 +2301,45 @@
   function quitToMainMenu() {
     clearTimer();
     clearTyping();
+    if (state.uc) state.uc.missionDone = true;
+    closeQuitModal();
     showScreen('menu');
     updateDailyBriefingUI();
+  }
+
+  // ---------------------------------------------------------------
+  // QUIT CHIP + CONFIRMATION MODAL (all active game modes)
+  // ---------------------------------------------------------------
+  const quitModalEl = document.getElementById('quit-modal');
+  const btnQuitStay = document.getElementById('btn-quit-stay');
+  const btnQuitConfirm = document.getElementById('btn-quit-confirm');
+
+  function openQuitModal() {
+    if (!quitModalEl) return;
+    pauseTimer();
+    quitModalEl.classList.remove('hidden');
+  }
+
+  function closeQuitModal() {
+    if (quitModalEl) quitModalEl.classList.add('hidden');
+  }
+
+  if (btnQuitActive) {
+    btnQuitActive.addEventListener('click', openQuitModal);
+  }
+
+  if (btnQuitStay) {
+    btnQuitStay.addEventListener('click', function () {
+      closeQuitModal();
+      resumePausedTimer();
+    });
+  }
+
+  if (btnQuitConfirm) {
+    btnQuitConfirm.addEventListener('click', function () {
+      closeQuitModal();
+      quitToMainMenu();
+    });
   }
 
   function cleanSentenceText(raw) {
@@ -2305,7 +2435,7 @@
 
   function savePaperAsPNG(paperEl, fileName, btn) {
     if (!paperEl || typeof html2canvas === 'undefined') {
-      alert('Report capture is not available.');
+      showNoirToast('Report capture is not available.');
       return;
     }
     const clone = paperEl.cloneNode(true);
@@ -2339,7 +2469,7 @@
     }).catch(function (err) {
       if (clone.parentNode) clone.parentNode.removeChild(clone);
       console.error('Save report failed:', err);
-      alert('Could not save the report image.');
+      showNoirToast('Could not save the report image.');
     });
   }
 
@@ -2352,7 +2482,7 @@
   // ===============================================================
   // UNDERCOVER MODE
   // ===============================================================
-  const ucBriefingModal = document.getElementById('uc-briefing-modal');
+  const ucBriefingModal = document.getElementById('uc-mission-preview-modal');
   const ucMissionGrid = document.getElementById('uc-mission-grid');
   const btnUcSetupBack = document.getElementById('btn-uc-setup-back');
   const ucBriefingPortrait = document.getElementById('uc-briefing-portrait');
@@ -2360,6 +2490,7 @@
   const ucBriefingRole = document.getElementById('uc-briefing-role');
   const ucBriefingSuspValue = document.getElementById('uc-briefing-susp-value');
   const ucBriefingText = document.getElementById('uc-briefing-text');
+  const ucMissionPreviewStatus = document.getElementById('uc-mission-preview-status');
   const btnUcStartMission = document.getElementById('btn-uc-start-mission');
   const btnUcBriefingBack = document.getElementById('btn-uc-briefing-back');
 
@@ -2495,17 +2626,15 @@
       const unlocked = isMissionUnlocked(index, cleared);
       const isCleared = cleared.indexOf(mission.id) !== -1;
       const avatarSrc = normalizeMissionAvatar(mission);
+      const missionLabel = 'MISSION ' + (index + 1);
 
       if (unlocked) {
         card.innerHTML =
           '<div class="uc-mission-portrait">' +
             '<img src="' + escapeHtml(avatarSrc) + '" alt="' + escapeHtml(mission.characterName || 'Character') + '" onerror="this.alt=\'NPC\'">' +
           '</div>' +
-          '<div class="uc-mission-info">' +
-            '<div class="uc-mission-title">' + escapeHtml(mission.title || 'Mission') + '</div>' +
-            '<div class="uc-mission-name">' + escapeHtml(mission.characterName || '') + '</div>' +
-            '<div class="uc-mission-role">' + escapeHtml(mission.characterRole || '') + '</div>' +
-          '</div>' +
+          '<div class="uc-mission-title">' + missionLabel + '</div>' +
+          '<div class="uc-mission-name">' + escapeHtml(mission.characterName || mission.title || 'Unknown') + '</div>' +
           (isCleared ? '<span class="uc-mission-badge">CLEARED</span>' : '');
         card.addEventListener('click', function () {
           openUcBriefing(mission);
@@ -2513,16 +2642,15 @@
       } else {
         card.classList.add('uc-locked');
         card.innerHTML =
-          '<div class="uc-locked-overlay">' +
-            '<div class="uc-locked-lock">' +
-              '<img src="images/lock_undercover.png" class="mission-lock-img" alt="Locked" style="width:40px;height:40px;object-fit:contain;display:block;filter:drop-shadow(0 0 6px rgba(217, 119, 6, 0.55));">' +
-              '<span>LOCKED</span>' +
-            '</div>' +
-          '</div>';
+          '<div class="uc-mission-portrait uc-mission-portrait-locked">' +
+            '<img src="images/lock_undercover.png" class="mission-lock-img" alt="Locked">' +
+          '</div>' +
+          '<div class="uc-mission-title">' + missionLabel + '</div>' +
+          '<div class="uc-mission-name">LOCKED</div>';
         card.addEventListener('click', function (e) {
           e.preventDefault();
           vibrate(8);
-          alert('Clear the previous mission first.');
+          showNoirToast('Complete the previous mission to unlock this file.');
         });
       }
       ucMissionGrid.appendChild(card);
@@ -2557,6 +2685,20 @@
     if (ucBriefingRole) ucBriefingRole.textContent = mission.characterRole || '';
     if (ucBriefingSuspValue) {
       ucBriefingSuspValue.textContent = startingSusp + '%';
+    }
+    if (ucMissionPreviewStatus) {
+      const isCleared = (stats.ucClearedMissions || []).indexOf(mission.id) !== -1;
+      const isCompromised = stats.ucLastFailedMissionId === mission.id;
+      ucMissionPreviewStatus.classList.remove('status-cleared', 'status-compromised');
+      if (isCleared) {
+        ucMissionPreviewStatus.textContent = 'CLEARED';
+        ucMissionPreviewStatus.classList.add('status-cleared');
+      } else if (isCompromised) {
+        ucMissionPreviewStatus.textContent = 'COMPROMISED COVER';
+        ucMissionPreviewStatus.classList.add('status-compromised');
+      } else {
+        ucMissionPreviewStatus.textContent = 'ACTIVE FILE';
+      }
     }
     if (ucBriefingText) {
       const extra = (stats.ucLastFailedMissionId === mission.id)
@@ -2646,7 +2788,7 @@
   function startUcMission() {
     const mission = state.uc.selectedMission;
     if (!mission || !mission.steps || !mission.steps.length) {
-      alert('Mission data is missing.');
+      showNoirToast('Mission data is missing.');
       return;
     }
     const stats = ensureStats();
@@ -3299,7 +3441,7 @@
       if (!state.group || VALID_GROUPS.indexOf(state.group) === -1) {
         openSettingsModal();
         setTimeout(function () {
-          alert('Please select your Study Group in Settings to continue.');
+          showNoirToast('Please select your Study Group in Settings to continue.');
         }, 100);
       }
     } else {

@@ -11,7 +11,7 @@
   <!-- html2canvas CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
   <audio id="bg-music" src="sounds/music.mp3" loop></audio>
@@ -73,7 +73,11 @@
       <span id="profile-name-display">Detective</span>
       <span id="profile-rank-display">Street Informant</span>
     </div>
+    <span id="profile-ach-badge" class="hud-ach-badge hidden"></span>
   </div>
+
+  <!-- ========== ACTIVE MODE QUIT CHIP ========== -->
+  <button id="btn-quit-active" class="quit-chip hidden" aria-label="Quit to main menu">QUIT</button>
 
   <!-- ========== MAIN MENU ========== -->
 
@@ -219,9 +223,9 @@
     </div>
   </section>
 
-  <!-- ========== UNDERCOVER BRIEFING MODAL ========== -->
-  <div id="uc-briefing-modal" class="modal-overlay hidden">
-    <div class="modal-card uc-briefing-card">
+  <!-- ========== UNDERCOVER MISSION PREVIEW MODAL ========== -->
+  <div id="uc-mission-preview-modal" class="modal-overlay hidden">
+    <div class="modal-card uc-briefing-card uc-preview-card">
       <div class="uc-briefing-header">
         <div class="uc-briefing-portrait-wrap">
           <img id="uc-briefing-portrait" src="" alt="Character" onerror="this.alt='CHARACTER'">
@@ -229,15 +233,18 @@
         <div class="uc-briefing-header-info">
           <h2 id="uc-briefing-name" class="uc-briefing-name">Character Name</h2>
           <p id="uc-briefing-role" class="uc-briefing-role">Role</p>
-          <div class="uc-briefing-suspicion">
-            <span class="uc-briefing-susp-label">STARTING SUSPICION</span>
-            <span id="uc-briefing-susp-value" class="uc-briefing-susp-value">0%</span>
+          <div class="uc-preview-meta">
+            <span id="uc-mission-preview-status" class="uc-preview-status">ACTIVE FILE</span>
+            <span class="uc-briefing-suspicion">
+              <span class="uc-briefing-susp-label">STARTING SUSPICION</span>
+              <span id="uc-briefing-susp-value" class="uc-briefing-susp-value">0%</span>
+            </span>
           </div>
         </div>
       </div>
       <div id="uc-briefing-text" class="briefing-text"></div>
       <div class="briefing-actions">
-        <button id="btn-uc-start-mission" class="tactile-btn primary-btn">START MISSION</button>
+        <button id="btn-uc-start-mission" class="tactile-btn primary-btn">START INTERROGATION</button>
         <button id="btn-uc-briefing-back" class="tactile-btn secondary-btn">BACK</button>
       </div>
     </div>
@@ -363,6 +370,18 @@
     </div>
   </section>
 
+  <!-- ========== QUIT CONFIRMATION MODAL ========== -->
+  <div id="quit-modal" class="modal-overlay hidden">
+    <div class="modal-card quit-modal-card">
+      <h2 class="modal-title quit-modal-title">ABORT INVESTIGATION?</h2>
+      <p class="quit-modal-sub">Leave current case? Progress will be lost.</p>
+      <div class="quit-modal-actions">
+        <button id="btn-quit-stay" class="tactile-btn secondary-btn">STAY</button>
+        <button id="btn-quit-confirm" class="tactile-btn danger-btn">QUIT</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ========== SETTINGS MODAL ========== -->
   <div id="settings-modal" class="modal-overlay hidden">
     <div class="modal-card settings-card">
@@ -400,7 +419,7 @@
     <div class="modal-card profile-modal-card">
       <div class="profile-header-bar">
         <h2 class="modal-title profile-modal-title">DETECTIVE PROFILE</h2>
-        <button id="btn-profile-close" class="close-modal-btn" aria-label="Close profile">✕</button>
+        <button id="btn-profile-close" class="close-modal-btn profile-close-btn" aria-label="Close profile">✕</button>
       </div>
 
       <div class="profile-header-split">
@@ -436,10 +455,12 @@
       <div class="profile-tabs" role="tablist">
         <button class="tab-btn active" data-tab="casefiles" role="tab">CASEFILES</button>
         <button class="tab-btn" data-tab="undercover" role="tab">UNDERCOVER</button>
-        <button class="tab-btn disabled" disabled role="tab">
+        <button class="tab-btn" data-tab="alibi" role="tab">
           <span class="tab-lock">🔒</span> ALIBI CRACKER
         </button>
       </div>
+
+      <div id="profile-stats-content" class="stats-content"></div>
     </div>
   </div>
 
@@ -510,10 +531,13 @@
     </div>
   </div>
 
+  <!-- ========== NOIR TOAST ========== -->
+  <div id="noir-toast" class="noir-toast" role="status" aria-live="polite"></div>
+
   <!-- scripts -->
   <script src="questions.js?v=17"></script>
   <script src="undercover.js?v=17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="game.js?v=18"></script>
+  <script src="game.js?v=21"></script>
 </body>
 </html>
