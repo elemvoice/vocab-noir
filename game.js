@@ -1616,7 +1616,13 @@
   if (btnStartCase) {
     btnStartCase.addEventListener('click', function () {
       closeBriefingModal();
-      runCountdownAndStart();
+      // 3-2-1 countdown only when a timer is active (Hot Lead or Daily Briefing);
+      // calm Stakeout starts the first question immediately.
+      if (state.mode === 'hotlead' || state.isDailyBriefing) {
+        runCountdownAndStart();
+      } else {
+        startRound();
+      }
     });
   }
 
@@ -3260,12 +3266,24 @@
   const precinctTabs = document.querySelectorAll('.precinct-tab');
   const precinctStatus = document.getElementById('precinct-board-status');
   const precinctList = document.getElementById('precinct-board-list');
+  const btnRankingsGlossary = document.getElementById('btn-rankings-glossary');
+  const rankingsGlossary = document.getElementById('rankings-glossary');
   let precinctActiveTab = 'mygroup';
+
+  if (btnRankingsGlossary && rankingsGlossary) {
+    btnRankingsGlossary.addEventListener('click', function () {
+      const willOpen = rankingsGlossary.classList.contains('hidden');
+      rankingsGlossary.classList.toggle('hidden', !willOpen);
+      btnRankingsGlossary.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+  }
 
   function openPrecinctBoard() {
     if (!precinctBoardModal) return;
     precinctBoardModal.classList.remove('hidden');
     precinctActiveTab = 'mygroup';
+    if (rankingsGlossary) rankingsGlossary.classList.add('hidden');
+    if (btnRankingsGlossary) btnRankingsGlossary.setAttribute('aria-expanded', 'false');
     precinctTabs.forEach(function (t) {
       t.classList.toggle('active', t.dataset.boardTab === 'mygroup');
     });

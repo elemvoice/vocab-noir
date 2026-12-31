@@ -11,7 +11,7 @@
   <!-- html2canvas CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
   <audio id="bg-music" src="sounds/music.mp3" loop></audio>
@@ -85,16 +85,25 @@
     <h1 class="main-title">VOCAB NOIR</h1>
     <div class="menu-buttons">
       <button id="btn-game-1" class="tactile-btn menu-btn amber-glow">
-        <span class="btn-main-label">CASEFILES</span>
-        <span class="btn-sub-label">Vocabulary Investigation</span>
+        <img class="menu-mode-icon" src="images/mode_casefiles.png" alt="" aria-hidden="true" onerror="this.style.display='none'">
+        <span class="menu-btn-text">
+          <span class="btn-main-label">CASEFILES</span>
+          <span class="btn-sub-label">Vocabulary Investigation</span>
+        </span>
       </button>
       <button id="btn-game-2" class="tactile-btn menu-btn amber-glow">
-        <span class="btn-main-label">UNDERCOVER</span>
-        <span class="btn-sub-label">Dialogue Infiltration</span>
+        <img class="menu-mode-icon" src="images/mode_undercover.png" alt="" aria-hidden="true" onerror="this.style.display='none'">
+        <span class="menu-btn-text">
+          <span class="btn-main-label">UNDERCOVER</span>
+          <span class="btn-sub-label">Dialogue Infiltration</span>
+        </span>
       </button>
       <button id="btn-game-3" class="tactile-btn menu-btn disabled" disabled>
-        <span class="btn-main-label">ALIBI CRACKER</span>
-        <span class="btn-sub-label">🔒 Coming Soon — Under Investigation</span>
+        <img class="menu-mode-icon" src="images/mode_alibi.png" alt="" aria-hidden="true" onerror="this.style.display='none'">
+        <span class="menu-btn-text">
+          <span class="btn-main-label">ALIBI CRACKER</span>
+          <span class="btn-sub-label">🔒 Coming Soon — Under Investigation</span>
+        </span>
       </button>
     </div>
     <div class="daily-briefing-strip" id="daily-briefing-strip">
@@ -409,7 +418,6 @@
       </div>
       <button id="btn-quit-game" class="tactile-btn danger-btn hidden">QUIT CASE TO MAIN MENU</button>
       <hr class="separator">
-      <p class="placeholder-text">Bureau Preferences (More options coming soon)</p>
       <button id="btn-settings-close" class="tactile-btn secondary-btn">CLOSE</button>
     </div>
   </div>
@@ -482,8 +490,23 @@
   <!-- ========== RANKINGS MODAL ========== -->
   <div id="precinct-board-modal" class="modal-overlay hidden">
     <div class="modal-card precinct-board-card">
-      <button id="btn-precinct-board-close" class="close-modal-btn sticky-close-btn">✕</button>
-      <h2 class="modal-title">DETECTIVE RANKINGS</h2>
+      <div class="precinct-board-header-bar">
+        <h2 class="modal-title precinct-board-title">DETECTIVE RANKINGS</h2>
+        <div class="precinct-board-header-actions">
+          <button id="btn-rankings-glossary" class="info-help-btn" aria-label="Rankings glossary" aria-expanded="false">i</button>
+          <button id="btn-precinct-board-close" class="close-modal-btn" aria-label="Close rankings">✕</button>
+        </div>
+      </div>
+      <div id="rankings-glossary" class="rankings-glossary hidden">
+        <div class="rankings-glossary-title">BOARD GLOSSARY</div>
+        <ul class="rankings-glossary-list">
+          <li><span class="gloss-term">POINTS</span><span class="gloss-desc">Cumulative career XP across all cases &amp; missions</span></li>
+          <li><span class="gloss-term">STREAK</span><span class="gloss-desc">Best consecutive correct answers in Casefiles</span></li>
+          <li><span class="gloss-term">ACC</span><span class="gloss-desc">Overall answer accuracy (%)</span></li>
+          <li><span class="gloss-term">CASES</span><span class="gloss-desc">Solved Casefiles rounds</span></li>
+          <li><span class="gloss-term">COVERS</span><span class="gloss-desc">Completed Undercover missions</span></li>
+        </ul>
+      </div>
       <div class="precinct-tabs">
         <button class="precinct-tab active" data-board-tab="mygroup">MY GROUP</button>
         <button class="precinct-tab" data-board-tab="all">ALL DETECTIVES</button>
@@ -538,6 +561,6 @@
   <script src="questions.js?v=17"></script>
   <script src="undercover.js?v=17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="game.js?v=21"></script>
+  <script src="game.js?v=22"></script>
 </body>
 </html>
