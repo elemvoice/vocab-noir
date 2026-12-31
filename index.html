@@ -11,7 +11,7 @@
   <!-- html2canvas CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
   <audio id="bg-music" src="sounds/music.mp3" loop></audio>
@@ -108,8 +108,11 @@
     </div>
     <div class="daily-briefing-strip" id="daily-briefing-strip">
       <div class="daily-briefing-left">
-        <span class="daily-briefing-label">DAILY BRIEFING</span>
-        <span id="daily-briefing-date" class="daily-briefing-date">2025-01-01</span>
+        <span class="daily-briefing-headline">
+          <span class="daily-briefing-label">DAILY BRIEFING</span>
+          <span class="daily-briefing-sep" aria-hidden="true">·</span>
+          <span id="daily-briefing-date" class="daily-briefing-date">2025-01-01</span>
+        </span>
         <span id="daily-briefing-timer" class="daily-briefing-timer">RESETS IN 00:00:00</span>
       </div>
       <div class="daily-briefing-right">
@@ -118,8 +121,7 @@
       </div>
     </div>
     <button id="btn-precinct-board" class="tactile-btn menu-btn precinct-board-btn">
-      <span class="btn-main-label">RANKINGS</span>
-      <span class="btn-sub-label">Detective Leaderboard</span>
+      <span class="btn-main-label">DETECTIVE RANKINGS</span>
     </button>
   </section>
 
@@ -493,19 +495,8 @@
       <div class="precinct-board-header-bar">
         <h2 class="modal-title precinct-board-title">DETECTIVE RANKINGS</h2>
         <div class="precinct-board-header-actions">
-          <button id="btn-rankings-glossary" class="info-help-btn" aria-label="Rankings glossary" aria-expanded="false">i</button>
           <button id="btn-precinct-board-close" class="close-modal-btn" aria-label="Close rankings">✕</button>
         </div>
-      </div>
-      <div id="rankings-glossary" class="rankings-glossary hidden">
-        <div class="rankings-glossary-title">BOARD GLOSSARY</div>
-        <ul class="rankings-glossary-list">
-          <li><span class="gloss-term">POINTS</span><span class="gloss-desc">Cumulative career XP across all cases &amp; missions</span></li>
-          <li><span class="gloss-term">STREAK</span><span class="gloss-desc">Best consecutive correct answers in Casefiles</span></li>
-          <li><span class="gloss-term">ACC</span><span class="gloss-desc">Overall answer accuracy (%)</span></li>
-          <li><span class="gloss-term">CASES</span><span class="gloss-desc">Solved Casefiles rounds</span></li>
-          <li><span class="gloss-term">COVERS</span><span class="gloss-desc">Completed Undercover missions</span></li>
-        </ul>
       </div>
       <div class="precinct-tabs">
         <button class="precinct-tab active" data-board-tab="mygroup">MY GROUP</button>
@@ -561,6 +552,6 @@
   <script src="questions.js?v=17"></script>
   <script src="undercover.js?v=17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="game.js?v=22"></script>
+  <script src="game.js?v=23"></script>
 </body>
 </html>

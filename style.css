@@ -557,8 +557,9 @@ body:not(.in-menu) .profile-card {
   color: #1C1917;
   border: 3px solid #F59E0B;
   border-radius: 10px;
-  padding: 10px 16px;
-  margin-top: clamp(12px, 2.2vh, 20px);
+  padding: 6px 14px;
+  min-height: 0;
+  margin-top: 14px;
   margin-bottom: clamp(8px, 1.4vh, 12px);
   display: flex;
   align-items: center;
@@ -612,15 +613,30 @@ body:not(.in-menu) .profile-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  line-height: 1.15;
-  gap: 2px;
+  line-height: 1.1;
+  gap: 1px;
   min-width: 0;
 }
 
-.daily-briefing-label {
-  font-size: clamp(0.85rem, 1.8vw, 1rem);
+.daily-briefing-headline {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.daily-briefing-sep {
+  color: #B91C1C;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  font-size: clamp(0.78rem, 1.7vw, 0.92rem);
+  line-height: 1;
+}
+
+.daily-briefing-label {
+  font-size: clamp(0.78rem, 1.7vw, 0.92rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
   color: #B91C1C;
   text-transform: uppercase;
   white-space: nowrap;
@@ -628,18 +644,21 @@ body:not(.in-menu) .profile-card {
 
 .daily-briefing-date {
   font-family: 'Anonymous Pro', monospace;
-  font-size: clamp(0.75rem, 1.5vw, 0.88rem);
+  font-size: clamp(0.7rem, 1.4vw, 0.82rem);
   font-weight: 700;
   color: #1C1917;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
 .daily-briefing-timer {
-  font-size: clamp(0.68rem, 1.3vw, 0.8rem);
+  font-size: 11px;
+  line-height: 1.15;
   font-weight: 700;
   color: #B91C1C;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   opacity: 0.85;
+  white-space: nowrap;
 }
 
 .daily-briefing-right {
@@ -685,12 +704,13 @@ body:not(.in-menu) .profile-card {
   width: min(460px, 92vw);
   max-width: min(460px, 92vw);
   box-sizing: border-box;
-  padding: 10px 16px;
-  gap: 2px;
+  padding: 9px 14px;
+  min-height: 0;
+  gap: 0;
 }
 
 .precinct-board-btn .btn-main-label {
-  font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+  font-size: clamp(1.02rem, 2.5vw, 1.22rem);
 }
 
 .menu-btn {
@@ -708,14 +728,26 @@ body:not(.in-menu) .profile-card {
 }
 
 .menu-mode-icon {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   object-fit: contain;
-  mix-blend-mode: screen;
-  border-radius: 6px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  mix-blend-mode: normal;
+  filter: brightness(0) saturate(100%) invert(8%) sepia(10%) saturate(750%) hue-rotate(345deg) brightness(95%) contrast(92%);
+  opacity: 0.88;
   flex-shrink: 0;
   display: block;
   pointer-events: none;
+}
+
+/* Dark locked plate (Alibi Cracker): keep screen blend so the icon stays luminous */
+.menu-btn.disabled .menu-mode-icon,
+.menu-btn:disabled .menu-mode-icon {
+  mix-blend-mode: screen;
+  filter: none;
+  opacity: 0.85;
 }
 
 .menu-btn-text {
@@ -1293,7 +1325,7 @@ body:not(.in-menu) .profile-card {
   min-height: 100dvh;
   height: 100dvh;
   max-height: 100dvh;
-  padding: 58px clamp(10px, 3vw, 24px) 10px;
+  padding: 74px clamp(10px, 3vw, 24px) 10px;
   justify-content: flex-start;
   overflow: hidden;
 }
@@ -3193,21 +3225,22 @@ body:not(.in-menu) .profile-card {
   background: #1C1917;
   color: #E6DEC8;
   border: 2px solid #D97706;
-  box-shadow: 0 6px 0 #0a0a0a, 0 10px 20px rgba(0,0,0,0.6), 0 0 18px rgba(217, 119, 6, 0.25);
-  padding: clamp(12px, 2.4vw, 20px) clamp(16px, 3vw, 26px);
+  box-shadow: 0 4px 0 #0a0a0a, 0 8px 16px rgba(0,0,0,0.6), 0 0 18px rgba(217, 119, 6, 0.25);
+  padding: 9px 14px;
+  min-height: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 0;
 }
 
 .precinct-board-btn:active:not(:disabled) {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #0a0a0a, 0 4px 10px rgba(0,0,0,0.5), 0 0 18px rgba(217, 119, 6, 0.25);
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #0a0a0a, 0 3px 8px rgba(0,0,0,0.5), 0 0 18px rgba(217, 119, 6, 0.25);
 }
 
 .precinct-board-btn .btn-main-label { color: #F59E0B; }
-.precinct-board-btn .btn-sub-label { color: #d6d3d1; opacity: 0.9; }
 
 /* ========== RANKINGS MODAL ========== */
 .precinct-board-card {
@@ -3253,88 +3286,6 @@ body:not(.in-menu) .profile-card {
 .precinct-board-header-actions .close-modal-btn {
   position: static;
   margin: 0;
-}
-
-.info-help-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #1C1917;
-  border: 2px solid #D97706;
-  color: #F59E0B;
-  font-family: 'Forum', serif;
-  font-style: italic;
-  font-weight: 700;
-  font-size: 0.95rem;
-  line-height: 1;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.15s, color 0.15s;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.45);
-}
-
-.info-help-btn:hover,
-.info-help-btn[aria-expanded="true"] {
-  border-color: #F59E0B;
-  color: #FCD34D;
-}
-
-.rankings-glossary {
-  background: #2a2520;
-  border: 1px solid #4a3f35;
-  border-left: 3px solid #D97706;
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  flex-shrink: 0;
-  max-height: 34vh;
-  overflow-y: auto;
-}
-
-.rankings-glossary-title {
-  font-family: 'Forum', serif;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #F59E0B;
-  margin-bottom: 6px;
-}
-
-.rankings-glossary-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.rankings-glossary-list li {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.gloss-term {
-  font-family: 'Anonymous Pro', monospace;
-  font-weight: 700;
-  font-size: 0.7rem;
-  color: #E6DEC8;
-  letter-spacing: 0.05em;
-  flex-shrink: 0;
-  min-width: 58px;
-}
-
-.gloss-desc {
-  font-family: 'Anonymous Pro', monospace;
-  font-size: 0.7rem;
-  color: #FFFFFF;
-  line-height: 1.35;
-  min-width: 0;
 }
 
 .precinct-tabs {
