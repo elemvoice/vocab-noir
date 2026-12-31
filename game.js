@@ -2907,6 +2907,7 @@
   const ucDossierBriefing = document.getElementById('uc-dossier-briefing');
   const ucDossierClearedStamp = document.getElementById('uc-dossier-cleared-stamp');
   const ucDossierBest = document.getElementById('uc-dossier-best');
+  const ucRuleCompromised = document.getElementById('uc-rule-compromised');
   const btnUcDossierStart = document.getElementById('btn-uc-dossier-start');
   const btnUcSetupBack = document.getElementById('btn-uc-setup-back');
   const ucBriefingPortrait = document.getElementById('uc-briefing-portrait');
@@ -3136,10 +3137,10 @@
     if (ucDossierBriefing) {
       let text = mission.briefing || '';
       if (mission.characterRole) text = mission.characterRole + '. ' + text;
-      if (stats.ucLastFailedMissionId === mission.id) {
-        text += ' COMPROMISED COVER: +5% starting suspicion on retry.';
-      }
       ucDossierBriefing.innerHTML = highlightDossierVerbs(text);
+    }
+    if (ucRuleCompromised) {
+      ucRuleCompromised.classList.toggle('hidden', stats.ucLastFailedMissionId !== mission.id);
     }
     if (ucDossierClearedStamp) ucDossierClearedStamp.classList.toggle('hidden', !isCleared);
     if (ucDossierBest) {
