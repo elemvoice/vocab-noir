@@ -723,31 +723,32 @@ body:not(.in-menu) .profile-card {
   align-items: center;
   justify-content: flex-start;
   gap: clamp(10px, 2.2vw, 16px);
-  border: 2px solid transparent;
+  border: none;
+  border-bottom: 4px solid #B45309;
   text-align: left;
 }
 
 .menu-mode-icon {
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   object-fit: contain;
   background: transparent;
   border: none;
   border-radius: 0;
-  mix-blend-mode: normal;
-  filter: brightness(0) saturate(100%) invert(8%) sepia(10%) saturate(750%) hue-rotate(345deg) brightness(95%) contrast(92%);
-  opacity: 0.88;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) invert(1) contrast(1.8);
+  opacity: 0.85;
   flex-shrink: 0;
   display: block;
   pointer-events: none;
 }
 
-/* Dark locked plate (Alibi Cracker): keep screen blend so the icon stays luminous */
+/* Dark locked plate (Coming Soon): screen blend keeps the icon luminous, no filter */
 .menu-btn.disabled .menu-mode-icon,
 .menu-btn:disabled .menu-mode-icon {
   mix-blend-mode: screen;
   filter: none;
-  opacity: 0.85;
+  opacity: 0.65;
 }
 
 .menu-btn-text {
@@ -761,16 +762,19 @@ body:not(.in-menu) .profile-card {
   text-align: center;
 }
 
+/* Original flat menu typography: crisp Forum, no strokes, no blurry shadows */
 .menu-btn .btn-main-label {
-  font-size: clamp(1.3rem, 3.2vw, 1.75rem);
+  font-family: 'Forum', serif;
+  font-size: clamp(22px, 5.8vw, 27px);
   font-weight: 700;
-  -webkit-text-stroke: 0.5px currentColor;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: #1C1917;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+  text-shadow: none;
+  -webkit-text-stroke: 0;
 }
 
 .menu-btn .btn-sub-label {
+  font-family: 'Anonymous Pro', monospace;
   font-size: clamp(0.8rem, 1.5vw, 0.95rem);
   opacity: 0.85;
   font-weight: 600;
@@ -791,21 +795,25 @@ body:not(.in-menu) .profile-card {
   letter-spacing: 0.03em;
 }
 
+/* Original flat amber from the first builds: solid #D97706, hard bottom edge, no gradient */
 .amber-glow {
-  background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
-  color: #1C1917;
-  border: 2px solid #FBBF24;
-  box-shadow: 0 8px 0 #92400e, 0 12px 28px rgba(0,0,0,0.7), 0 0 28px rgba(245, 158, 11, 0.45);
+  background: #D97706;
+  color: #0F1115;
+  border: none;
+  border-bottom: 4px solid #B45309;
+  box-shadow: 0 6px 0 #92400E, 0 10px 22px rgba(0,0,0,0.6), 0 0 24px rgba(217, 119, 6, 0.35);
 }
 
-.amber-glow:active {
-  box-shadow: 0 2px 0 #92400e, 0 6px 14px rgba(0,0,0,0.5);
+.amber-glow:active:not(:disabled) {
+  transform: translateY(4px);
+  border-bottom: 2px solid #B45309;
+  box-shadow: 0 2px 0 #92400E, 0 5px 12px rgba(0,0,0,0.5);
 }
 
-/* Locked mode (Alibi Cracker): dark noir plate with amber-white title, stays inside screen */
+/* Locked mode (Coming Soon): dark noir plate with amber-white title, stays inside screen */
 .menu-btn.disabled,
 .menu-btn:disabled {
-  opacity: 0.72;
+  opacity: 1;
   background: #1C1917;
   border: 2px solid #4a3f35;
   box-shadow: 0 6px 0 #0a0a0a, 0 10px 20px rgba(0,0,0,0.55);
@@ -814,7 +822,7 @@ body:not(.in-menu) .profile-card {
 .menu-btn.disabled .btn-main-label,
 .menu-btn:disabled .btn-main-label {
   color: #FDE68A;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.7);
+  text-shadow: none;
 }
 
 .menu-btn.disabled .btn-sub-label,
