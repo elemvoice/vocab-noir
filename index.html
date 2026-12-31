@@ -13,7 +13,7 @@
   <!-- Telegram Mini App SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
   <audio id="bg-music" src="sounds/music.mp3" loop></audio>
@@ -207,11 +207,8 @@
 
   <!-- ========== UNDERCOVER SETUP SCREEN ========== -->
   <section id="screen-uc-setup" class="screen">
+    <button id="btn-uc-setup-back" class="quit-chip uc-setup-quit" aria-label="Quit to main menu">QUIT</button>
     <div class="uc-setup-shell">
-      <div class="uc-setup-topbar">
-        <button id="btn-uc-setup-back" class="tactile-btn uc-quit-btn">QUIT</button>
-      </div>
-
       <div id="uc-mission-strip" class="uc-mission-strip" role="tablist" aria-label="Undercover missions"></div>
 
       <p id="uc-swipe-hint" class="uc-swipe-hint hidden">← SWIPE DOSSIERS →</p>
@@ -224,12 +221,16 @@
           <div class="uc-dossier-head-info">
             <span id="uc-dossier-case-num" class="uc-dossier-case-num">CASE #1</span>
             <h2 id="uc-dossier-name" class="uc-dossier-name">—</h2>
-            <span id="uc-dossier-suspicion" class="uc-dossier-suspicion">SUSPICION: 15%</span>
+            <span id="uc-dossier-suspicion" class="uc-dossier-suspicion">START SUSPICION: 15%</span>
           </div>
         </div>
         <div class="uc-dossier-body">
           <p id="uc-dossier-briefing" class="uc-dossier-briefing"></p>
           <span id="uc-dossier-cleared-stamp" class="uc-dossier-cleared-stamp hidden">CLEARED</span>
+        </div>
+        <div class="uc-dossier-rules">
+          <span class="uc-dossier-rule">5 EXCHANGES • PICK THE BEST LINE FOR YOUR COVER</span>
+          <span class="uc-dossier-rule">WIN CONDITION: FINISH &lt; 75% SUSPICION OR 3/5 IDEAL</span>
         </div>
         <div id="uc-dossier-best" class="uc-dossier-best">BEST RECORD: —</div>
       </div>
@@ -396,19 +397,7 @@
         <span>Music</span>
         <button id="toggle-music" class="toggle-btn">ON</button>
       </div>
-      <div class="settings-row settings-level-row">
-        <span>Study Group</span>
-        <select id="settings-group-selector" class="noir-select" aria-label="Study Group">
-          <option value="A2 Mon Fri">A2 Mon Fri</option>
-          <option value="B1 Mon Fri">B1 Mon Fri</option>
-          <option value="B2 Start">B2 Start</option>
-          <option value="B2 Adults">B2 Adults</option>
-          <option value="Alice">Alice</option>
-          <option value="Tim">Tim</option>
-          <option value="Nikita">Nikita</option>
-        </select>
-      </div>
-      <div class="settings-precinct-row">
+      <div class="settings-row settings-precinct-row">
         <span>ASSIGNED PRECINCT:</span>
         <strong id="settings-group-label">—</strong>
       </div>
@@ -448,7 +437,11 @@
             <span id="profile-name-modal">Detective</span>
             <button id="btn-edit-name" class="small-edit-btn" title="Edit name">✎</button>
           </div>
-          <div id="profile-rank-title" class="profile-rank-badge">Street Informant</div>
+          <div id="profile-rank-title" class="profile-rank-badge clickable-rank" role="button" tabindex="0" title="View all ranks">
+            <span id="profile-rank-name">Street Informant</span>
+            <span class="rank-badge-arrow" aria-hidden="true">▸</span>
+          </div>
+          <div class="rank-badge-hint">Tap rank to view all ranks</div>
           <div class="xp-progress-wrap">
             <div class="xp-progress-label">
               <span id="xp-points-label">0 / 5,000 points</span>
@@ -456,6 +449,7 @@
             <div class="xp-progress-bar">
               <div id="xp-progress-fill" class="xp-progress-fill" style="width: 0%;"></div>
             </div>
+            <div id="xp-next-rank-hint" class="xp-next-rank-hint">5,000 pts to Rookie Patrolman</div>
           </div>
         </div>
       </div>
@@ -470,12 +464,18 @@
       <div class="profile-tabs" role="tablist">
         <button class="tab-btn active" data-tab="casefiles" role="tab">CASEFILES</button>
         <button class="tab-btn" data-tab="undercover" role="tab">UNDERCOVER</button>
-        <button class="tab-btn" data-tab="alibi" role="tab">
-          <span class="tab-lock">🔒</span> ALIBI CRACKER
-        </button>
       </div>
 
       <div id="profile-stats-content" class="stats-content"></div>
+    </div>
+  </div>
+
+  <!-- ========== RANKS HIERARCHY MODAL ========== -->
+  <div id="ranks-hierarchy-modal" class="modal-overlay hidden">
+    <div class="modal-card ranks-hierarchy-card">
+      <button id="btn-ranks-hierarchy-close" class="close-modal-btn sticky-close-btn" aria-label="Close ranks">✕</button>
+      <h2 class="modal-title">BUREAU RANKS</h2>
+      <div id="ranks-hierarchy-list" class="ranks-hierarchy-list"></div>
     </div>
   </div>
 
@@ -562,6 +562,6 @@
   <script src="questions.js?v=17"></script>
   <script src="undercover.js?v=17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="game.js?v=27"></script>
+  <script src="game.js?v=29"></script>
 </body>
 </html>

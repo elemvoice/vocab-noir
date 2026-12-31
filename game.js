@@ -987,7 +987,9 @@
     const modalName = document.getElementById('profile-name-modal');
     const largePortrait = document.getElementById('profile-avatar-large');
     const rankTitleEl = document.getElementById('profile-rank-title');
+    const rankNameEl = document.getElementById('profile-rank-name');
     const pointsLabel = document.getElementById('xp-points-label');
+    const nextRankHint = document.getElementById('xp-next-rank-hint');
     const fill = document.getElementById('xp-progress-fill');
     const avatarCircle = document.getElementById('profile-avatar-btn');
     const hudAvatarWrap = document.querySelector('.profile-hud-avatar');
@@ -1010,7 +1012,8 @@
       largePortrait.src = state.avatar;
       largePortrait.style.display = '';
     }
-    if (rankTitleEl) rankTitleEl.textContent = rank.name;
+    if (rankNameEl) rankNameEl.textContent = rank.name;
+    else if (rankTitleEl) rankTitleEl.textContent = rank.name;
     if (avatarCircle) {
       for (let i = 0; i < 10; i++) avatarCircle.classList.remove('rank-frame-' + i);
       avatarCircle.classList.add('rank-frame-' + rankIndex);
@@ -1021,12 +1024,18 @@
       if (nextPoints === null) {
         pointsLabel.textContent = points.toLocaleString() + ' points';
         fill.style.width = '100%';
+        if (nextRankHint) nextRankHint.textContent = 'MAX RANK ACHIEVED';
       } else {
         const span = nextPoints - rank.min;
         const into = points - rank.min;
         const pct = span > 0 ? Math.max(0, Math.min(100, (into / span) * 100)) : 0;
         pointsLabel.textContent = points.toLocaleString() + ' / ' + nextPoints.toLocaleString() + ' points';
         fill.style.width = pct.toFixed(1) + '%';
+        if (nextRankHint) {
+          const nextRank = getRankForPoints(nextPoints);
+          const remaining = Math.max(0, nextPoints - points);
+          nextRankHint.textContent = remaining.toLocaleString() + ' pts to ' + nextRank.name;
+        }
       }
     }
 
@@ -1416,6 +1425,98 @@
   if (profileAvatarBtn) profileAvatarBtn.addEventListener('click', openAvatarPicker);
   if (btnAvatarPickerClose) btnAvatarPickerClose.addEventListener('click', closeAvatarPicker);
 
+  // ---------------------------------------------------------------
+  // RANKS HIERARCHY MODAL (opened from the profile rank badge)
+  // ---------------------------------------------------------------
+  const ranksHierarchyModal = document.getElementById('ranks-hierarchy-modal');
+  const ranksHierarchyList = document.getElementById('ranks-hierarchy-list');
+  const btnRanksHierarchyClose = document.getElementById('btn-ranks-hierarchy-close');
+  const profileRankBadge = document.getElementById('profile-rank-title');
+
+  function renderRanksHierarchy() {
+    if (!ranksHierarchyList) return;
+    const stats = ensureStats();
+    const points = stats.totalPoints || 0;
+    const currentRank = getRankForPoints(points);
+    const currentIndex = Number(currentRank.index) || 0;
+    const avatarSrc = state.avatar || 'images/cat.png';
+
+    ranksHierarchyList.innerHTML = '';
+    RANKS.forEach(function (rank) {
+      const idx = Number(rank.index) || 0;
+      const row = document.createElement('div');
+      row.className = 'rank-hierarchy-row';
+      let statusText = 'LOCKED';
+      if (idx === currentIndex) {
+        statusText = 'CURRENT';
+        row.classList.add('is-current');
+      } else if (idx < currentIndex) {
+        statusText = 'UNLOCKED';
+      } else {
+        row.classList.add('is-locked');
+      }
+
+      const avatar = document.createElement('div');
+      avatar.className = 'rank-hierarchy-avatar rank-frame-' + idx;
+      const img = document.createElement('img');
+      img.src = avatarSrc;
+      img.alt = rank.name;
+      img.onerror = function () { this.style.display = 'none'; };
+      avatar.appendChild(img);
+
+      const info = document.createElement('div');
+      info.className = 'rank-hierarchy-info';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'rank-hierarchy-name';
+      nameEl.textContent = rank.name;
+      const ptsEl = document.createElement('span');
+      ptsEl.className = 'rank-hierarchy-pts';
+      ptsEl.textContent = rank.min.toLocaleString() + ' pts';
+      info.appendChild(nameEl);
+      info.appendChild(ptsEl);
+
+      const status = document.createElement('span');
+      status.className = 'rank-hierarchy-status';
+      if (statusText === 'CURRENT') status.classList.add('status-current');
+      if (statusText === 'UNLOCKED') status.classList.add('status-unlocked');
+      status.textContent = statusText;
+
+      row.appendChild(avatar);
+      row.appendChild(info);
+      row.appendChild(status);
+      ranksHierarchyList.appendChild(row);
+    });
+  }
+
+  function openRanksHierarchy() {
+    if (!ranksHierarchyModal) return;
+    renderRanksHierarchy();
+    ranksHierarchyModal.classList.remove('hidden');
+  }
+
+  function closeRanksHierarchy() {
+    if (ranksHierarchyModal) ranksHierarchyModal.classList.add('hidden');
+  }
+
+  if (profileRankBadge) {
+    profileRankBadge.addEventListener('click', function () {
+      vibrate(8);
+      openRanksHierarchy();
+    });
+    profileRankBadge.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openRanksHierarchy();
+      }
+    });
+  }
+  if (btnRanksHierarchyClose) btnRanksHierarchyClose.addEventListener('click', closeRanksHierarchy);
+  if (ranksHierarchyModal) {
+    ranksHierarchyModal.addEventListener('click', function (e) {
+      if (e.target === ranksHierarchyModal) closeRanksHierarchy();
+    });
+  }
+
   if (avatarPickerGrid) {
     avatarPickerGrid.addEventListener('click', function (e) {
       const opt = e.target.closest('.avatar-option');
@@ -1472,10 +1573,6 @@
         '<div class="stat-card"><span>Ideal Choice Rate</span><strong>' + idealRate + '%</strong></div>' +
         '<div class="stat-card"><span>Lowest Final Suspicion</span><strong>' + lowestSusp + '%</strong></div>' +
         '<div class="stat-card"><span>Highest Mission Score</span><strong>' + stats.ucHighestMissionScore + '</strong></div>';
-    } else if (tab === 'alibi') {
-      container.innerHTML =
-        '<div class="stat-card stat-wide"><span>Alibi Cracker</span><strong>COMING SOON</strong></div>' +
-        '<div class="stat-card stat-wide"><span>Status</span><strong>UNDER INVESTIGATION</strong></div>';
     } else {
       const accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
       const avgTime = stats.total > 0 ? (stats.totalTime / stats.total).toFixed(2) : '0.00';
@@ -3001,6 +3098,16 @@
     selectUcMissionByIndex(next);
   }
 
+  function highlightDossierVerbs(text) {
+    const verbs = ['find out', 'convince', 'persuade', 'extract', 'uncover', 'get', 'make'];
+    let out = escapeHtml(text || '');
+    verbs.forEach(function (v) {
+      const re = new RegExp('\\b(' + v + ')\\b', 'gi');
+      out = out.replace(re, '<span class="uc-verb">$1</span>');
+    });
+    return out;
+  }
+
   function renderUcDossier() {
     const mission = state.uc.selectedMission;
     if (!mission) return;
@@ -3024,7 +3131,7 @@
     if (ucDossierCaseNum) ucDossierCaseNum.textContent = 'CASE #' + (idx + 1) + ' / ' + total;
     if (ucDossierName) ucDossierName.textContent = mission.characterName || mission.title || 'Unknown';
     if (ucDossierSuspicion) {
-      ucDossierSuspicion.textContent = 'SUSPICION: ' + computeStartingSuspicion(mission) + '%';
+      ucDossierSuspicion.textContent = 'START SUSPICION: ' + computeStartingSuspicion(mission) + '%';
     }
     if (ucDossierBriefing) {
       let text = mission.briefing || '';
@@ -3032,7 +3139,7 @@
       if (stats.ucLastFailedMissionId === mission.id) {
         text += ' COMPROMISED COVER: +5% starting suspicion on retry.';
       }
-      ucDossierBriefing.textContent = text;
+      ucDossierBriefing.innerHTML = highlightDossierVerbs(text);
     }
     if (ucDossierClearedStamp) ucDossierClearedStamp.classList.toggle('hidden', !isCleared);
     if (ucDossierBest) {
