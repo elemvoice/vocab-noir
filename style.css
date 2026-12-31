@@ -3704,3 +3704,478 @@ body:not(.in-menu) .profile-card {
     font-size: 0.82rem;
   }
 }
+
+/* =========================================================
+   TELEGRAM MINI APP SAFE AREA
+   ========================================================= */
+#screen-menu,
+#screen-setup,
+#screen-game,
+#screen-uc-setup,
+#screen-uc-game,
+#screen-results,
+#screen-uc-results {
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+
+/* =========================================================
+   WELCOME / REGISTRATION CARD (compact, no scroll on desktop)
+   ========================================================= */
+#welcome-modal .noir-dossier {
+  max-height: 94dvh;
+  padding: clamp(14px, 2.4vh, 26px) clamp(16px, 3.6vw, 30px);
+  overflow-y: auto;
+}
+
+#welcome-modal .modal-title {
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  margin-bottom: 4px;
+}
+
+#welcome-modal .modal-sub {
+  margin-bottom: clamp(8px, 1.4vh, 12px);
+}
+
+#welcome-modal .avatar-label {
+  margin-bottom: 4px;
+}
+
+#welcome-modal #welcome-name-input {
+  padding: clamp(8px, 1.4vh, 12px);
+  margin-bottom: clamp(8px, 1.4vh, 12px);
+}
+
+#welcome-modal .avatar-grid {
+  gap: clamp(6px, 1.2vh, 10px);
+  margin-bottom: clamp(8px, 1.4vh, 12px);
+}
+
+#welcome-modal .avatar-option img {
+  width: 86%;
+  height: 86%;
+}
+
+.welcome-precinct-badge {
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.72rem, 2.4vw, 0.88rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #1C1917;
+  background: rgba(28, 25, 23, 0.08);
+  border: 2px dashed #B91C1C;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: clamp(8px, 1.4vh, 12px);
+}
+
+@media (min-width: 768px) {
+  #welcome-modal .avatar-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+/* =========================================================
+   CASE SETUP — mode card descriptions
+   ========================================================= */
+#screen-setup .mode-card p {
+  font-size: clamp(13px, 3.6vw, 15px);
+  line-height: 1.35;
+}
+
+/* =========================================================
+   SETTINGS — assigned precinct + progress recovery
+   ========================================================= */
+.settings-precinct-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  margin-top: 4px;
+  border-top: 1px dashed #4a3f35;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.72rem, 2.4vw, 0.85rem);
+  letter-spacing: 0.06em;
+  color: #E6DEC8;
+}
+
+.settings-precinct-row strong {
+  color: #F59E0B;
+  font-weight: 700;
+}
+
+.settings-recovery-block {
+  border-top: 1px dashed #4a3f35;
+  padding-top: 10px;
+  margin-bottom: 10px;
+}
+
+.settings-recovery-title {
+  font-family: 'Forum', serif;
+  letter-spacing: 0.12em;
+  font-size: clamp(0.75rem, 2.4vw, 0.9rem);
+  color: #D97706;
+  margin: 0 0 8px;
+}
+
+.settings-recovery-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.recovery-btn {
+  padding: 9px 10px;
+  font-size: clamp(0.68rem, 2.2vw, 0.8rem);
+}
+
+.restore-code-box {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.restore-code-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.7rem, 2.2vw, 0.82rem);
+  background: #0F1115;
+  color: #E6DEC8;
+  border: 2px solid #4a3f35;
+  border-radius: 6px;
+}
+
+.restore-code-input:focus {
+  border-color: #D97706;
+}
+
+.recovery-apply-btn {
+  padding: 9px 16px;
+  font-size: clamp(0.7rem, 2.2vw, 0.82rem);
+}
+
+/* =========================================================
+   UNDERCOVER — DOSSIER SELECTION SCREEN
+   ========================================================= */
+#screen-uc-setup {
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 64px clamp(10px, 3vw, 24px) max(14px, env(safe-area-inset-bottom));
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.uc-setup-shell {
+  width: min(520px, 96vw);
+  max-width: 96vw;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.4vh, 12px);
+}
+
+.uc-setup-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.uc-quit-btn {
+  padding: 6px 16px;
+  font-size: clamp(0.72rem, 2.2vw, 0.9rem);
+  background: #2a2520;
+  border: 2px solid #D97706;
+  color: #E6DEC8;
+  border-radius: 8px;
+}
+
+.uc-mission-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+}
+
+.uc-mission-dot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  flex: 1;
+  min-width: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #4a3f35;
+  background: #1C1917;
+  color: #a89f8a;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.6rem, 2.2vw, 0.8rem);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.uc-mission-dot.active {
+  border-color: #F59E0B;
+  color: #F59E0B;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+}
+
+.uc-mission-dot.cleared {
+  background: #059669;
+  border-color: #059669;
+  color: #0F1115;
+}
+
+.uc-mission-dot.cleared.active {
+  border-color: #F59E0B;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55);
+}
+
+.uc-mission-dot.locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.uc-swipe-hint {
+  margin: 0;
+  text-align: center;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.6rem, 2.2vw, 0.75rem);
+  letter-spacing: 0.18em;
+  color: #a89f8a;
+}
+
+.uc-dossier-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #E6DEC8;
+  color: #1C1917;
+  border: 3px solid #B91C1C;
+  border-radius: 12px;
+  padding: clamp(10px, 2vh, 18px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.uc-dossier-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(10px, 3vw, 16px);
+  align-items: center;
+}
+
+.uc-dossier-portrait-wrap {
+  width: clamp(84px, 26vw, 96px);
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 3px solid #1C1917;
+  background: #2a2520;
+}
+
+.uc-dossier-portrait-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.uc-dossier-head-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.uc-dossier-case-num {
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.6rem, 2.2vw, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #B91C1C;
+}
+
+.uc-dossier-name {
+  margin: 0;
+  font-family: 'Forum', serif;
+  font-size: clamp(1.05rem, 4.2vw, 1.5rem);
+  line-height: 1.1;
+  color: #1C1917;
+}
+
+.uc-dossier-suspicion {
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.62rem, 2.3vw, 0.8rem);
+  font-weight: 700;
+  color: #1C1917;
+}
+
+.uc-dossier-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  margin-top: clamp(8px, 1.6vh, 14px);
+}
+
+.uc-dossier-briefing {
+  margin: 0;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.72rem, 2.6vw, 0.88rem);
+  line-height: 1.45;
+  color: #1C1917;
+}
+
+.uc-dossier-cleared-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  font-family: 'Forum', serif;
+  font-size: clamp(1.6rem, 9vw, 2.6rem);
+  letter-spacing: 0.16em;
+  color: rgba(5, 150, 105, 0.55);
+  border: 4px solid rgba(5, 150, 105, 0.5);
+  border-radius: 8px;
+  padding: 2px 12px;
+  pointer-events: none;
+}
+
+.uc-dossier-best {
+  margin-top: clamp(6px, 1.2vh, 10px);
+  padding-top: 6px;
+  border-top: 2px dashed rgba(28, 25, 23, 0.35);
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.62rem, 2.3vw, 0.78rem);
+  letter-spacing: 0.06em;
+  color: #1C1917;
+}
+
+.uc-dossier-start-btn {
+  width: 100%;
+  padding: clamp(12px, 2vh, 16px);
+  font-size: clamp(1rem, 3.2vw, 1.15rem);
+}
+
+/* =========================================================
+   UNDERCOVER — REACTION FEEDBACK BADGE
+   ========================================================= */
+.uc-feedback-badge {
+  position: fixed;
+  top: 26%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9500;
+  font-family: 'Forum', serif;
+  font-size: clamp(1.4rem, 7vw, 2.4rem);
+  letter-spacing: 0.14em;
+  padding: 8px 24px;
+  border-radius: 10px;
+  border: 4px solid currentColor;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.uc-feedback-badge.show {
+  opacity: 1;
+  animation: ucFeedbackPop 1.1s ease forwards;
+}
+
+.uc-feedback-badge.badge-ideal {
+  color: #059669;
+  background: rgba(5, 150, 105, 0.16);
+}
+
+.uc-feedback-badge.badge-ok {
+  color: #F59E0B;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.uc-feedback-badge.badge-suspicious {
+  color: #DC2626;
+  background: rgba(220, 38, 38, 0.16);
+}
+
+@keyframes ucFeedbackPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.75); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.98); }
+}
+
+/* =========================================================
+   ROUND END — RANK PROGRESS BAR
+   ========================================================= */
+.end-rank-progress-wrap {
+  width: min(460px, 92vw);
+  margin: 0 auto clamp(10px, 1.6vh, 16px);
+  text-align: center;
+}
+
+.end-rank-progress-label {
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.68rem, 2.4vw, 0.85rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #F59E0B;
+  margin-bottom: 5px;
+}
+
+.end-rank-progress-bar {
+  width: 100%;
+  height: 10px;
+  background: #1C1917;
+  border: 2px solid #4a3f35;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.end-rank-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #D97706, #F59E0B);
+  transition: width 0.35s ease;
+}
+
+/* =========================================================
+   RANKINGS — EMPTY STATE STUB
+   ========================================================= */
+.precinct-board-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(14px, 2.4vh, 22px) 10px;
+  text-align: center;
+}
+
+.precinct-empty-stamp {
+  font-family: 'Forum', serif;
+  font-size: clamp(1rem, 3.6vw, 1.3rem);
+  letter-spacing: 0.14em;
+  color: #DC2626;
+  border: 3px solid #B91C1C;
+  border-radius: 8px;
+  padding: 4px 12px;
+  transform: rotate(-4deg);
+}
+
+.precinct-empty-text {
+  margin: 0;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: clamp(0.72rem, 2.4vw, 0.86rem);
+  line-height: 1.4;
+  color: #E6DEC8;
+}
+
+.precinct-share-btn {
+  padding: clamp(10px, 1.6vh, 14px) 22px;
+  font-size: clamp(0.85rem, 2.6vw, 1rem);
+}

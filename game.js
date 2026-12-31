@@ -47,6 +47,27 @@
     return rank.max;
   }
 
+  // Compact "X PTS TO [NEXT RANK]" progress bar on round-end screens
+  function renderEndRankProgress(wrapId, labelId, fillId, points) {
+    const wrap = document.getElementById(wrapId);
+    const label = document.getElementById(labelId);
+    const fill = document.getElementById(fillId);
+    if (!wrap || !label || !fill) return;
+    const rank = getRankForPoints(points);
+    if (rank.max === Infinity) {
+      label.textContent = 'MAXIMUM RANK ACHIEVED';
+      fill.style.width = '100%';
+      return;
+    }
+    const span = rank.max - rank.min;
+    const into = Math.max(0, points - rank.min);
+    const pct = span > 0 ? Math.max(0, Math.min(100, Math.round((into / span) * 100))) : 0;
+    const nextRank = getRankForPoints(rank.max);
+    const remaining = Math.max(0, rank.max - points);
+    label.textContent = remaining.toLocaleString() + ' PTS TO ' + String(nextRank.name).toUpperCase();
+    fill.style.width = pct + '%';
+  }
+
   // ---------------------------------------------------------------
   // VALID STUDY GROUPS
   // ---------------------------------------------------------------
@@ -60,6 +81,17 @@
     'Nikita'
   ];
   const DEFAULT_ITEM_GROUP = 'B2 Adults';
+  const OPEN_PRECINCT = 'Open Precinct';
+  // Short link codes (?g=... or Telegram start_param), case-insensitive
+  const GROUP_CODES = {
+    a2: 'A2 Mon Fri',
+    b1: 'B1 Mon Fri',
+    b2s: 'B2 Start',
+    b2a: 'B2 Adults',
+    alice: 'Alice',
+    tim: 'Tim',
+    nikita: 'Nikita'
+  };
 
   // ---------------------------------------------------------------
   // SUPABASE LEADERBOARD CONFIG (legacy JWT anon key)
@@ -162,6 +194,46 @@
   const STORAGE_KEY = 'vocab_noir_profile';
   const SETTINGS_KEY = 'vocab_noir_settings';
   const STATS_KEY = 'vocab_noir_stats';
+  const BACKUP_KEY = 'vocab_noir_backup';
+
+  function readRawJson(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Mirror { profile, settings, stats } into vocab_noir_backup after every save.
+  function writeBackup() {
+    try {
+      const backup = {
+        profile: readRawJson(STORAGE_KEY),
+        settings: readRawJson(SETTINGS_KEY),
+        stats: readRawJson(STATS_KEY)
+      };
+      localStorage.setItem(BACKUP_KEY, JSON.stringify(backup));
+    } catch (e) { /* ignore */ }
+  }
+
+  // Read a primary key; if it is missing or corrupted, restore it from the backup.
+  function readKeyWithBackup(key, field) {
+    const direct = readRawJson(key);
+    if (direct) return direct;
+    try {
+      const backup = readRawJson(BACKUP_KEY);
+      const val = backup && backup[field];
+      if (val && typeof val === 'object') {
+        localStorage.setItem(key, JSON.stringify(val));
+        return val;
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
 
   (function migrateLegacySaves() {
     const pairs = [
@@ -188,13 +260,12 @@
       avatar: state.avatar,
       playerId: state.playerId
     }));
+    writeBackup();
   }
 
   function loadProfile() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return false;
-      const data = JSON.parse(raw);
+      const data = readKeyWithBackup(STORAGE_KEY, 'profile');
       if (!data || !data.name) return false;
       state.name = data.name;
       let av = data.avatar || 'images/cat.png';
@@ -216,19 +287,19 @@
       level: state.level,
       group: state.group
     }));
+    writeBackup();
   }
 
   function loadSettings() {
     try {
-      const raw = localStorage.getItem(SETTINGS_KEY);
-      if (!raw) return;
-      const data = JSON.parse(raw);
+      const data = readKeyWithBackup(SETTINGS_KEY, 'settings');
+      if (!data) return;
       if (typeof data.musicOn === 'boolean') state.musicOn = data.musicOn;
       if (typeof data.sfxOn === 'boolean') state.sfxOn = data.sfxOn;
       if (typeof data.level === 'string' && ['A2', 'B1', 'B2'].indexOf(data.level) !== -1) {
         state.level = data.level;
       }
-      if (typeof data.group === 'string' && VALID_GROUPS.indexOf(data.group) !== -1) {
+      if (typeof data.group === 'string' && (data.group === OPEN_PRECINCT || VALID_GROUPS.indexOf(data.group) !== -1)) {
         state.group = data.group;
       }
     } catch (e) { /* ignore */ }
@@ -236,9 +307,7 @@
 
   function loadStats() {
     try {
-      const raw = localStorage.getItem(STATS_KEY);
-      if (!raw) return null;
-      return JSON.parse(raw);
+      return readKeyWithBackup(STATS_KEY, 'stats');
     } catch (e) {
       return null;
     }
@@ -246,6 +315,7 @@
 
   function saveStats(stats) {
     localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    writeBackup();
   }
 
   function ensureStats() {
@@ -267,6 +337,7 @@
         ucTotalChoices: 0,
         ucLowestFinalSuspicion: 100,
         ucHighestMissionScore: 0,
+        ucMissionBest: {},
         ucClearedMissions: [],
         dailyBriefingsCompleted: 0,
         dailyBriefingLastDate: '',
@@ -288,6 +359,9 @@
     if (typeof stats.ucTotalChoices !== 'number') stats.ucTotalChoices = 0;
     if (typeof stats.ucLowestFinalSuspicion !== 'number') stats.ucLowestFinalSuspicion = 100;
     if (typeof stats.ucHighestMissionScore !== 'number') stats.ucHighestMissionScore = 0;
+    if (!stats.ucMissionBest || typeof stats.ucMissionBest !== 'object' || Array.isArray(stats.ucMissionBest)) {
+      stats.ucMissionBest = {};
+    }
     if (!Array.isArray(stats.ucClearedMissions)) stats.ucClearedMissions = [];
     if (typeof stats.dailyBriefingsCompleted !== 'number') stats.dailyBriefingsCompleted = 0;
     if (typeof stats.dailyBriefingLastDate !== 'string') stats.dailyBriefingLastDate = '';
@@ -422,17 +496,39 @@
     const ctx = getCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
+    const dur = 0.018;
+    // Dry mechanical click: tiny filtered noise transient (~18 ms)
+    const frameCount = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, frameCount, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < frameCount; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / frameCount, 6);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(1800, now);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.2, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    noise.connect(hp);
+    hp.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + dur);
+    // Short high metallic ping for the "switch" snap (no low buzz)
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(1800, now);
-    osc.frequency.exponentialRampToValueAtTime(600, now + 0.04);
-    gain.gain.setValueAtTime(0.12, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(2600, now);
+    osc.frequency.exponentialRampToValueAtTime(1500, now + dur);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.07);
+    osc.stop(now + dur + 0.002);
   }
 
   function sfxCorrect() {
@@ -522,7 +618,7 @@
     osc.type = 'sine';
     osc.frequency.setValueAtTime(1700, now);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.018, now + 0.008);
+    gain.gain.linearRampToValueAtTime(0.045, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -697,7 +793,7 @@
     const target = e.target.closest('button, .mode-card, .profile-card, .icon-btn, .uc-mission-card, .daily-briefing-strip, .achievement-slot, .achievement-folder, .level-btn, .group-btn, .noir-select, .precinct-tab');
     if (target) {
       sfxClick();
-      vibrate(12);
+      vibrate(10);
     }
   }, true);
   // ---------------------------------------------------------------
@@ -709,6 +805,8 @@
   const avatarSelector = document.getElementById('avatar-selector');
   const welcomeGroupSelector = document.getElementById('welcome-group-selector');
   const settingsGroupSelector = document.getElementById('settings-group-selector');
+  const welcomePrecinctBadge = document.getElementById('welcome-precinct-badge');
+  const settingsGroupLabel = document.getElementById('settings-group-label');
 
   function selectAvatarInGrid(gridEl, avatarFile, playVoice) {
     if (!gridEl) return;
@@ -733,6 +831,86 @@
     });
   }
 
+  function isKnownGroup(grp) {
+    return grp === OPEN_PRECINCT || (!!grp && VALID_GROUPS.indexOf(grp) !== -1);
+  }
+
+  // The word pool / mission pool used for gameplay. Open Precinct plays B2 Adults content.
+  function effectiveGroup() {
+    if (!state.group) return '';
+    if (state.group === OPEN_PRECINCT) return DEFAULT_ITEM_GROUP;
+    return state.group;
+  }
+
+  function currentPrecinctGroup() {
+    return isKnownGroup(state.group) ? state.group : '';
+  }
+
+  function renderPrecinctLabels() {
+    const grp = currentPrecinctGroup();
+    const assigned = (grp && grp !== OPEN_PRECINCT) ? grp : '';
+    if (settingsGroupLabel) settingsGroupLabel.textContent = assigned || OPEN_PRECINCT;
+    if (welcomePrecinctBadge) {
+      welcomePrecinctBadge.textContent = assigned ? ('Assigned Precinct: ' + assigned) : OPEN_PRECINCT;
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // GROUP ASSIGNMENT BY LINK (?g=... or Telegram start_param)
+  // ---------------------------------------------------------------
+  function resolveGroupCode(raw) {
+    if (!raw) return '';
+    const code = String(raw).trim().toLowerCase();
+    return GROUP_CODES[code] || '';
+  }
+
+  function readGroupCodeFromEnvironment() {
+    let raw = '';
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+        raw = tg.initDataUnsafe.start_param;
+      }
+    } catch (e) { /* ignore */ }
+    if (!raw) {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        raw = params.get('g') || '';
+      } catch (e) { /* ignore */ }
+    }
+    return resolveGroupCode(raw);
+  }
+
+  let linkGroupApplied = false;
+
+  // Returns true when a link code exists (so the caller must not overwrite the group).
+  function applyLinkGroupAssignment() {
+    if (linkGroupApplied) return true;
+    const linkGroup = readGroupCodeFromEnvironment();
+    if (!linkGroup) return false;
+    linkGroupApplied = true;
+
+    const prevGroup = isKnownGroup(state.group) ? state.group : '';
+    const changed = prevGroup !== linkGroup;
+    state.group = linkGroup;
+    saveSettings();
+
+    // Keep points, rank, achievements and general stats — only Undercover progress resets.
+    if (changed) {
+      const stats = ensureStats();
+      stats.ucMissionsCompleted = 0;
+      stats.ucClearedMissions = [];
+      stats.ucMissionBest = {};
+      stats.ucLastFailedMissionId = null;
+      saveStats(stats);
+    }
+
+    renderPrecinctLabels();
+    syncGroupSelectors();
+    showNoirToast('Assigned to ' + linkGroup + '!');
+    return true;
+  }
+
   function syncGroupSelectors() {
     [welcomeGroupSelector, settingsGroupSelector].forEach(function (sel) {
       if (!sel) return;
@@ -742,6 +920,7 @@
         sel.value = '';
       }
     });
+    renderPrecinctLabels();
   }
 
   function bindGroupSelector(sel) {
@@ -761,17 +940,25 @@
 
   function updateWelcomeSubmitState() {
     if (!welcomeSubmit) return;
-    const hasGroup = state.group && VALID_GROUPS.indexOf(state.group) !== -1;
-    welcomeSubmit.disabled = !hasGroup;
-    welcomeSubmit.textContent = hasGroup ? 'ENTER THE BUREAU' : 'SELECT STUDY GROUP TO ENTER';
+    welcomeSubmit.disabled = false;
+    welcomeSubmit.textContent = 'ENTER THE BUREAU';
+  }
+
+  // Auto-assign a precinct when the player never picked a study group.
+  function ensureGroupAssigned() {
+    if (applyLinkGroupAssignment()) return;
+    if (currentPrecinctGroup()) {
+      renderPrecinctLabels();
+      return;
+    }
+    state.group = OPEN_PRECINCT;
+    saveSettings();
+    renderPrecinctLabels();
   }
 
   if (welcomeSubmit) {
     welcomeSubmit.addEventListener('click', function () {
-      if (!state.group || VALID_GROUPS.indexOf(state.group) === -1) {
-        showNoirToast('Please select your Study Group first.');
-        return;
-      }
+      ensureGroupAssigned();
       const rawName = welcomeNameInput ? welcomeNameInput.value.trim() : '';
       const name = rawName || 'Detective';
       state.name = name;
@@ -1335,6 +1522,84 @@
     if (settingsModal) settingsModal.classList.add('hidden');
   }
 
+  // ---------------------------------------------------------------
+  // PROGRESS RECOVERY CODE (copy / restore)
+  // ---------------------------------------------------------------
+  const btnCopyRecovery = document.getElementById('btn-copy-recovery');
+  const btnOpenRestore = document.getElementById('btn-open-restore');
+  const restoreCodeBox = document.getElementById('restore-code-box');
+  const restoreCodeInput = document.getElementById('restore-code-input');
+  const btnApplyRestore = document.getElementById('btn-apply-restore');
+
+  function buildRecoveryCode() {
+    const payload = {
+      v: 1,
+      profile: { name: state.name, avatar: state.avatar, playerId: state.playerId },
+      settings: { musicOn: state.musicOn, sfxOn: state.sfxOn, level: state.level, group: state.group },
+      stats: ensureStats()
+    };
+    return 'VN1-' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  }
+
+  function applyRecoveryCode(code) {
+    const raw = String(code || '').trim();
+    if (raw.indexOf('VN1-') !== 0) return false;
+    let payload = null;
+    try {
+      payload = JSON.parse(decodeURIComponent(escape(atob(raw.slice(4).trim()))));
+    } catch (e) {
+      return false;
+    }
+    if (!payload || typeof payload !== 'object') return false;
+    const profile = payload.profile || {};
+    const settings = payload.settings || {};
+    const stats = payload.stats;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      name: profile.name || state.name || 'Detective',
+      avatar: profile.avatar || state.avatar || 'images/cat.png',
+      playerId: profile.playerId || state.playerId || genPlayerId()
+    }));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      musicOn: settings.musicOn !== false,
+      sfxOn: settings.sfxOn !== false,
+      level: settings.level || state.level,
+      group: (settings.group && (settings.group === OPEN_PRECINCT || VALID_GROUPS.indexOf(settings.group) !== -1)) ? settings.group : ''
+    }));
+    if (stats && typeof stats === 'object') {
+      localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    }
+    return true;
+  }
+
+  if (btnCopyRecovery) {
+    btnCopyRecovery.addEventListener('click', function () {
+      copyToClipboard(buildRecoveryCode(), btnCopyRecovery);
+      showNoirToast('Recovery code copied. Keep it safe.');
+    });
+  }
+
+  if (btnOpenRestore) {
+    btnOpenRestore.addEventListener('click', function () {
+      if (!restoreCodeBox) return;
+      restoreCodeBox.classList.toggle('hidden');
+      if (!restoreCodeBox.classList.contains('hidden') && restoreCodeInput) {
+        restoreCodeInput.focus();
+      }
+    });
+  }
+
+  if (btnApplyRestore) {
+    btnApplyRestore.addEventListener('click', function () {
+      const code = restoreCodeInput ? restoreCodeInput.value : '';
+      if (applyRecoveryCode(code)) {
+        showNoirToast('Progress restored. Reloading...');
+        setTimeout(function () { window.location.reload(); }, 900);
+      } else {
+        showNoirToast('Invalid recovery code.');
+      }
+    });
+  }
+
   if (btnSettings) btnSettings.addEventListener('click', openSettingsModal);
   if (btnSettingsClose) btnSettingsClose.addEventListener('click', closeSettingsModal);
   if (btnSettingsCloseX) btnSettingsCloseX.addEventListener('click', closeSettingsModal);
@@ -1386,6 +1651,48 @@
     document.body.classList.toggle('in-menu', inMenu);
     if (profileCardEl) profileCardEl.classList.toggle('hidden', !inMenu);
     if (btnQuitActive) btnQuitActive.classList.toggle('hidden', ACTIVE_GAME_SCREENS.indexOf(name) === -1);
+    setTelegramClosingConfirmation(ACTIVE_GAME_SCREENS.indexOf(name) !== -1);
+  }
+
+  // ---------------------------------------------------------------
+  // TELEGRAM MINI APP HELPERS
+  // ---------------------------------------------------------------
+  let tgClosingConfirmation = false;
+
+  function getTelegramWebApp() {
+    try {
+      return (window.Telegram && window.Telegram.WebApp) || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function initTelegramWebApp() {
+    const tg = getTelegramWebApp();
+    if (!tg) return;
+    try { if (typeof tg.ready === 'function') tg.ready(); } catch (e) { /* ignore */ }
+    try { if (typeof tg.expand === 'function') tg.expand(); } catch (e) { /* ignore */ }
+    try {
+      const tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (tgUser && tgUser.id) {
+        const tgPlayerId = 'tg_' + tgUser.id;
+        if (state.playerId !== tgPlayerId) {
+          state.playerId = tgPlayerId;
+          saveProfile();
+        }
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function setTelegramClosingConfirmation(on) {
+    const tg = getTelegramWebApp();
+    if (!tg) return;
+    if (tgClosingConfirmation === on) return;
+    tgClosingConfirmation = on;
+    try {
+      if (on && typeof tg.enableClosingConfirmation === 'function') tg.enableClosingConfirmation();
+      if (!on && typeof tg.disableClosingConfirmation === 'function') tg.disableClosingConfirmation();
+    } catch (e) { /* ignore */ }
   }
 
   function isInGame() {
@@ -1525,9 +1832,8 @@
   }
 
   function openCasefilesSetup() {
-    const stats = ensureStats();
-    const isBeginner = (stats.hotLeadsSolved === 0 && stats.stakeoutsFinished === 0);
-    state.mode = isBeginner ? 'stakeout' : null;
+    ensureStats();
+    state.mode = 'stakeout';
     state.length = null;
     modeCards.forEach((c) => {
       c.classList.toggle('selected', c.dataset.mode === state.mode);
@@ -1558,7 +1864,7 @@
         : 'No time limit. Lifelines can be used multiple times but cost points.';
       const poolInfo = state.isDailyBriefing
         ? '5 questions, bonus XP'
-        : 'Group: ' + (state.group || '—') + ' — ' + state.length + ' questions';
+        : state.length + ' questions';
       briefingContent.innerHTML =
         '<div class="briefing-plaque">' + poolInfo + '</div>' +
         '<div class="briefing-plaque">' + modeRule + '</div>' +
@@ -1691,7 +1997,8 @@
   }
 
   function itemMatchesGroup(item) {
-    if (!state.group) return false;
+    const grp = effectiveGroup();
+    if (!grp) return false;
     let itemGroups = [];
     if (Array.isArray(item.groups) && item.groups.length > 0) {
       itemGroups = item.groups;
@@ -1700,14 +2007,15 @@
     } else {
       itemGroups = [DEFAULT_ITEM_GROUP];
     }
-    return itemGroups.indexOf(state.group) !== -1;
+    return itemGroups.indexOf(grp) !== -1;
   }
 
   function pickLocalized(value, group) {
     if (value == null) return '';
     if (typeof value === 'string') return value;
+    const grp = (group === OPEN_PRECINCT) ? DEFAULT_ITEM_GROUP : group;
     if (typeof value === 'object') {
-      if (value[group] != null) return value[group];
+      if (value[grp] != null) return value[grp];
       const keys = Object.keys(value);
       return keys.length ? value[keys[0]] : '';
     }
@@ -1716,7 +2024,8 @@
 
   function optionMatchesGroup(opt, group) {
     if (!Array.isArray(opt.groups) || opt.groups.length === 0) return true;
-    return opt.groups.indexOf(group) !== -1;
+    const grp = (group === OPEN_PRECINCT) ? DEFAULT_ITEM_GROUP : group;
+    return opt.groups.indexOf(grp) !== -1;
   }
 
   function getActiveQuestionPool() {
@@ -2184,6 +2493,8 @@
     const newRank = getRankForPoints(stats.totalPoints);
     const newRankIndex = newRank.index;
 
+    renderEndRankProgress('end-rank-progress-wrap', 'end-rank-progress-label', 'end-rank-progress-fill', stats.totalPoints);
+
     saveStats(stats);
 
     checkCasefilesAchievements(stats, accuracy, avgTime);
@@ -2489,7 +2800,17 @@
   // UNDERCOVER MODE
   // ===============================================================
   const ucBriefingModal = document.getElementById('uc-mission-preview-modal');
-  const ucMissionGrid = document.getElementById('uc-mission-grid');
+  const ucMissionStrip = document.getElementById('uc-mission-strip');
+  const ucSwipeHint = document.getElementById('uc-swipe-hint');
+  const ucDossierCard = document.getElementById('uc-dossier-card');
+  const ucDossierPortrait = document.getElementById('uc-dossier-portrait');
+  const ucDossierCaseNum = document.getElementById('uc-dossier-case-num');
+  const ucDossierName = document.getElementById('uc-dossier-name');
+  const ucDossierSuspicion = document.getElementById('uc-dossier-suspicion');
+  const ucDossierBriefing = document.getElementById('uc-dossier-briefing');
+  const ucDossierClearedStamp = document.getElementById('uc-dossier-cleared-stamp');
+  const ucDossierBest = document.getElementById('uc-dossier-best');
+  const btnUcDossierStart = document.getElementById('btn-uc-dossier-start');
   const btnUcSetupBack = document.getElementById('btn-uc-setup-back');
   const ucBriefingPortrait = document.getElementById('uc-briefing-portrait');
   const ucBriefingName = document.getElementById('uc-briefing-name');
@@ -2525,6 +2846,7 @@
   const ucStampAccomplished = document.getElementById('uc-stamp-accomplished');
   const ucStampBlown = document.getElementById('uc-stamp-blown');
   const ucLeadDots = document.querySelectorAll('#uc-lead-line .uc-lead-dot');
+  const ucFeedbackBadge = document.getElementById('uc-feedback-badge');
 
   const ucFinalScore = document.getElementById('uc-final-score');
   const ucFinalSuspicion = document.getElementById('uc-final-suspicion');
@@ -2541,15 +2863,15 @@
 
   const UC_TUTORIAL_STEPS = [
     {
-      body: 'The <strong>SUSPICION</strong> bar tracks how much your contact trusts your story. It fills from 0% to 100%.',
+      body: 'The <strong>SUSPICION</strong> bar tracks how much your contact trusts your story. Don\'t hit 100% or your cover will be blown.',
       barWidth: '33.33%'
     },
     {
-      body: 'A <strong>wrong or trap reply</strong> pushes the bar UP. Hit 100% and your cover is blown.',
+      body: 'There isn\'t a <strong>WRONG</strong> answer grammatically. There are options that aren\'t good enough for your cover.',
       barWidth: '66.66%'
     },
     {
-      body: 'A <strong>sharp reply</strong> keeps the bar low. Clear the mission with <strong>final suspicion ≤ 75%</strong> or at least <strong>3/5 ideal</strong> replies.',
+      body: 'Choose the best response and keep <strong>SUSPICION</strong> low. Clear the mission with <strong>&lt;75%</strong> or least 3/5 ideal replies.',
       barWidth: '100%'
     }
   ];
@@ -2618,48 +2940,142 @@
     showScreen('ucSetup');
   }
 
+  function getUcSelectedIndex() {
+    const missions = state.uc.missions || [];
+    if (!state.uc.selectedMission) return 0;
+    const idx = missions.findIndex(function (m) { return m.id === state.uc.selectedMission.id; });
+    return idx < 0 ? 0 : idx;
+  }
+
   function renderUcMissionGrid() {
-    if (!ucMissionGrid) return;
+    if (!ucMissionStrip) return;
     const stats = ensureStats();
     const cleared = stats.ucClearedMissions || [];
-    ucMissionGrid.innerHTML = '';
+    ucMissionStrip.innerHTML = '';
     state.uc.missions.forEach(function (mission, index) {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'uc-mission-card';
-      card.dataset.missionId = mission.id;
-
       const unlocked = isMissionUnlocked(index, cleared);
       const isCleared = cleared.indexOf(mission.id) !== -1;
-      const avatarSrc = normalizeMissionAvatar(mission);
-      const missionNumber = '<span class="uc-mission-num">' + (index + 1) + '</span>';
-
-      if (unlocked) {
-        card.innerHTML =
-          missionNumber +
-          '<div class="uc-mission-portrait">' +
-            '<img src="' + escapeHtml(avatarSrc) + '" alt="' + escapeHtml(mission.characterName || 'Character') + '" onerror="this.alt=\'NPC\'">' +
-          '</div>' +
-          '<div class="uc-mission-name">' + escapeHtml(mission.characterName || mission.title || 'Unknown') + '</div>' +
-          (isCleared ? '<span class="uc-mission-badge">CLEARED</span>' : '');
-        card.addEventListener('click', function () {
-          openUcBriefing(mission);
-        });
-      } else {
-        card.classList.add('uc-locked');
-        card.innerHTML =
-          missionNumber +
-          '<div class="uc-mission-portrait uc-mission-portrait-locked">' +
-            '<img src="images/lock_undercover.png" class="mission-lock-img" alt="Locked">' +
-          '</div>' +
-          '<div class="uc-mission-name">CLASSIFIED</div>';
-        card.addEventListener('click', function (e) {
-          e.preventDefault();
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'uc-mission-dot';
+      dot.dataset.missionIndex = String(index);
+      dot.textContent = String(index + 1);
+      if (isCleared) dot.classList.add('cleared');
+      if (!unlocked) dot.classList.add('locked');
+      dot.addEventListener('click', function () {
+        if (!isMissionUnlocked(index, ensureStats().ucClearedMissions || [])) {
           vibrate(8);
           showNoirToast('Complete the previous mission to unlock this file.');
-        });
+          return;
+        }
+        vibrate(8);
+        selectUcMissionByIndex(index);
+      });
+      ucMissionStrip.appendChild(dot);
+    });
+
+    const currentIdx = getUcSelectedIndex();
+    if (!state.uc.selectedMission || !isMissionUnlocked(currentIdx, cleared)) {
+      state.uc.selectedMission = state.uc.missions[0] || null;
+    }
+    renderUcDossier();
+  }
+
+  function selectUcMissionByIndex(index) {
+    const missions = state.uc.missions || [];
+    if (index < 0 || index >= missions.length) return;
+    state.uc.selectedMission = missions[index];
+    renderUcDossier();
+  }
+
+  function stepUcDossier(dir) {
+    const missions = state.uc.missions || [];
+    if (missions.length < 2) return;
+    const cleared = ensureStats().ucClearedMissions || [];
+    let next = getUcSelectedIndex() + dir;
+    while (next >= 0 && next < missions.length && !isMissionUnlocked(next, cleared)) {
+      next += dir;
+    }
+    if (next < 0 || next >= missions.length) return;
+    vibrate(8);
+    selectUcMissionByIndex(next);
+  }
+
+  function renderUcDossier() {
+    const mission = state.uc.selectedMission;
+    if (!mission) return;
+    const missions = state.uc.missions || [];
+    const idx = getUcSelectedIndex();
+    const stats = ensureStats();
+    const cleared = stats.ucClearedMissions || [];
+    const isCleared = cleared.indexOf(mission.id) !== -1;
+    const total = missions.length || 10;
+
+    if (ucMissionStrip) {
+      Array.from(ucMissionStrip.querySelectorAll('.uc-mission-dot')).forEach(function (dot, i) {
+        dot.classList.toggle('active', i === idx);
+      });
+    }
+    if (ucSwipeHint) ucSwipeHint.classList.toggle('hidden', total < 2);
+    if (ucDossierPortrait) {
+      ucDossierPortrait.src = normalizeMissionAvatar(mission);
+      ucDossierPortrait.alt = mission.characterName || 'Suspect';
+    }
+    if (ucDossierCaseNum) ucDossierCaseNum.textContent = 'CASE #' + (idx + 1) + ' / ' + total;
+    if (ucDossierName) ucDossierName.textContent = mission.characterName || mission.title || 'Unknown';
+    if (ucDossierSuspicion) {
+      ucDossierSuspicion.textContent = 'SUSPICION: ' + computeStartingSuspicion(mission) + '%';
+    }
+    if (ucDossierBriefing) {
+      let text = mission.briefing || '';
+      if (mission.characterRole) text = mission.characterRole + '. ' + text;
+      if (stats.ucLastFailedMissionId === mission.id) {
+        text += ' COMPROMISED COVER: +5% starting suspicion on retry.';
       }
-      ucMissionGrid.appendChild(card);
+      ucDossierBriefing.textContent = text;
+    }
+    if (ucDossierClearedStamp) ucDossierClearedStamp.classList.toggle('hidden', !isCleared);
+    if (ucDossierBest) {
+      const best = (stats.ucMissionBest || {})[mission.id];
+      if (best && typeof best === 'object' && typeof best.score === 'number') {
+        let line = 'BEST RECORD: ' + best.score.toLocaleString() + ' PTS';
+        if (typeof best.suspicion === 'number') line += ' · SUSPICION ' + best.suspicion + '%';
+        if (best.cleared) line += ' · CLEARED';
+        ucDossierBest.textContent = line;
+      } else {
+        ucDossierBest.textContent = 'BEST RECORD: —';
+      }
+    }
+    if (btnUcDossierStart) {
+      btnUcDossierStart.textContent = isCleared ? 'REPLAY' : 'START';
+    }
+  }
+
+  let ucSwipeStartX = null;
+  if (ucDossierCard) {
+    ucDossierCard.addEventListener('touchstart', function (e) {
+      if (!e.touches || !e.touches.length) return;
+      ucSwipeStartX = e.touches[0].clientX;
+    }, { passive: true });
+    ucDossierCard.addEventListener('touchend', function (e) {
+      if (ucSwipeStartX === null) return;
+      const endX = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientX : ucSwipeStartX;
+      const dx = endX - ucSwipeStartX;
+      ucSwipeStartX = null;
+      if (Math.abs(dx) < 45) return;
+      stepUcDossier(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
+  if (btnUcDossierStart) {
+    btnUcDossierStart.addEventListener('click', function () {
+      if (!state.uc.selectedMission) return;
+      vibrate(8);
+      if (!state.uc.tutorialShown) {
+        openUcTutorial();
+      } else {
+        startUcMission();
+      }
     });
   }
 
@@ -2716,7 +3132,7 @@
         '<div class="briefing-plaque">Sharp phrasing lowers suspicion and awards more points.</div>' +
         extra;
     }
-    ucBriefingModal.classList.remove('hidden');
+    if (ucBriefingModal) ucBriefingModal.classList.remove('hidden');
   }
 
   function computeStartingSuspicion(mission) {
@@ -2814,6 +3230,7 @@
 
     if (ucStampAccomplished) ucStampAccomplished.classList.add('hidden');
     if (ucStampBlown) ucStampBlown.classList.add('hidden');
+    hideUcFeedbackBadge();
 
     updateLeadLineDots();
     showScreen('ucGame');
@@ -2886,6 +3303,7 @@
 
     if (ucStampAccomplished) ucStampAccomplished.classList.add('hidden');
     if (ucStampBlown) ucStampBlown.classList.add('hidden');
+    hideUcFeedbackBadge();
 
     typewriterText(ucNpcLineEl, pickLocalized(step.npcLine, state.group), 22);
 
@@ -2914,6 +3332,38 @@
     });
   }
 
+  let ucFeedbackTimer = null;
+
+  function showUcFeedbackBadge(type) {
+    if (!ucFeedbackBadge) return;
+    const map = {
+      ideal: { text: 'IDEAL', cls: 'badge-ideal' },
+      neutral: { text: 'OK', cls: 'badge-ok' },
+      trap: { text: 'SUSPICIOUS', cls: 'badge-suspicious' }
+    };
+    const cfg = map[type] || map.neutral;
+    if (ucFeedbackTimer) clearTimeout(ucFeedbackTimer);
+    ucFeedbackBadge.classList.remove('hidden', 'show', 'badge-ideal', 'badge-ok', 'badge-suspicious');
+    ucFeedbackBadge.textContent = cfg.text;
+    ucFeedbackBadge.classList.add(cfg.cls);
+    void ucFeedbackBadge.offsetWidth;
+    ucFeedbackBadge.classList.add('show');
+    ucFeedbackTimer = setTimeout(function () {
+      ucFeedbackBadge.classList.remove('show');
+      ucFeedbackBadge.classList.add('hidden');
+    }, 1100);
+  }
+
+  function hideUcFeedbackBadge() {
+    if (ucFeedbackTimer) {
+      clearTimeout(ucFeedbackTimer);
+      ucFeedbackTimer = null;
+    }
+    if (!ucFeedbackBadge) return;
+    ucFeedbackBadge.classList.remove('show');
+    ucFeedbackBadge.classList.add('hidden');
+  }
+
   function handleUcAnswer(opt, btnEl) {
     if (state.uc.answered) return;
     state.uc.answered = true;
@@ -2932,16 +3382,19 @@
       state.uc.idealCount += 1;
       if (ucNpcPortraitWrap) ucNpcPortraitWrap.classList.add('flash-ideal');
       state.uc.stepTypes.push('ideal');
+      showUcFeedbackBadge('ideal');
     } else if (type === 'neutral') {
       vibrate([25, 35, 25]);
       sfxNeutral();
       if (ucNpcPortraitWrap) ucNpcPortraitWrap.classList.add('flash-neutral');
       state.uc.stepTypes.push('neutral');
+      showUcFeedbackBadge('neutral');
     } else {
       vibrate([25, 35, 25]);
       sfxWrong();
       if (ucNpcPortraitWrap) ucNpcPortraitWrap.classList.add('flash-trap');
       state.uc.stepTypes.push('trap');
+      showUcFeedbackBadge('trap');
     }
 
     if (ucOptionsGrid) {
@@ -3078,6 +3531,22 @@
 
     const newRank = getRankForPoints(stats.totalPoints);
     const newRankIndex = newRank.index;
+
+    if (mission && mission.id) {
+      if (!stats.ucMissionBest || typeof stats.ucMissionBest !== 'object') stats.ucMissionBest = {};
+      const prevBest = stats.ucMissionBest[mission.id];
+      if (!prevBest || typeof prevBest.score !== 'number' || state.uc.missionScore > prevBest.score) {
+        stats.ucMissionBest[mission.id] = {
+          score: state.uc.missionScore,
+          suspicion: state.uc.suspicion,
+          cleared: !!(cleared || (prevBest && prevBest.cleared))
+        };
+      } else if (cleared && !prevBest.cleared) {
+        prevBest.cleared = true;
+      }
+    }
+
+    renderEndRankProgress('uc-end-rank-progress-wrap', 'uc-end-rank-progress-label', 'uc-end-rank-progress-fill', stats.totalPoints);
 
     saveStats(stats);
 
@@ -3239,6 +3708,39 @@
     } catch (e) { /* silent — offline is fine */ }
   }
 
+  // Pull a better cloud record for this playerId (higher total_points) into localStorage.
+  async function pullProgressFromSupabase() {
+    try {
+      if (!state.playerId) return;
+      const { data, error } = await supabaseClient
+        .from('players')
+        .select('*')
+        .eq('player_id', state.playerId)
+        .maybeSingle();
+      if (error || !data) return;
+      const cloudPoints = Number(data.total_points) || 0;
+      const stats = ensureStats();
+      const localPoints = stats.totalPoints || 0;
+      if (cloudPoints <= localPoints) return;
+
+      stats.totalPoints = cloudPoints;
+      const cloudStreak = Number(data.best_streak) || 0;
+      if (cloudStreak > (stats.bestStreak || 0)) stats.bestStreak = cloudStreak;
+      if (Array.isArray(data.pinned_achievements) && data.pinned_achievements.length === 3) {
+        const localPinned = Array.isArray(stats.pinnedAchievements) ? stats.pinnedAchievements : [];
+        const hasLocalPinned = localPinned.some(function (x) { return !!x; });
+        if (!hasLocalPinned) stats.pinnedAchievements = data.pinned_achievements;
+      }
+      saveStats(stats);
+      state.totalPoints = stats.totalPoints;
+      try { updateProfileUI(); } catch (e) {}
+      try { renderProfileStats(); } catch (e) {}
+      try { updateHUD(); } catch (e) {}
+      showNoirToast('Cloud progress restored.');
+      try { syncPlayerToSupabase(); } catch (e) {}
+    } catch (e) { /* silent — offline is fine */ }
+  }
+
   async function fetchLeaderboard(filterGroup) {
     try {
       let query = supabaseClient
@@ -3266,7 +3768,20 @@
   const precinctTabs = document.querySelectorAll('.precinct-tab');
   const precinctStatus = document.getElementById('precinct-board-status');
   const precinctList = document.getElementById('precinct-board-list');
+  const precinctEmpty = document.getElementById('precinct-board-empty');
+  const btnShareBoardLink = document.getElementById('btn-share-board-link');
   let precinctActiveTab = 'mygroup';
+
+  if (btnShareBoardLink) {
+    btnShareBoardLink.addEventListener('click', function () {
+      const url = window.location.href.split('#')[0];
+      if (navigator.share) {
+        navigator.share({ title: 'Vocab Noir', text: 'Join my precinct in Vocab Noir', url: url }).catch(function () {});
+        return;
+      }
+      copyToClipboard(url, btnShareBoardLink);
+    });
+  }
 
   function openPrecinctBoard() {
     if (!precinctBoardModal) return;
@@ -3302,6 +3817,7 @@
   async function loadPrecinctBoard() {
     if (!precinctList || !precinctStatus) return;
     precinctList.innerHTML = '';
+    if (precinctEmpty) precinctEmpty.classList.add('hidden');
     precinctStatus.textContent = 'LOADING...';
 
     let filter = null;
@@ -3319,9 +3835,8 @@
       return;
     }
     if (!rows.length) {
-      precinctStatus.textContent = precinctActiveTab === 'mygroup'
-        ? 'NO DETECTIVES IN ' + (state.group || 'YOUR GROUP').toUpperCase() + ' YET'
-        : 'NO DETECTIVES ON THE BOARD YET';
+      precinctStatus.textContent = '';
+      if (precinctEmpty) precinctEmpty.classList.remove('hidden');
       return;
     }
     precinctStatus.textContent = '';
@@ -3331,6 +3846,7 @@
   function renderPrecinctRows(rows) {
     if (!precinctList) return;
     precinctList.innerHTML = '';
+    if (precinctEmpty) precinctEmpty.classList.add('hidden');
 
     rows.forEach(function (row, i) {
       const div = document.createElement('div');
@@ -3434,6 +3950,7 @@
 
     const hasProfile = loadProfile();
     ensureStats();
+    initTelegramWebApp();
 
     if (!state.playerId) {
       state.playerId = genPlayerId();
@@ -3444,13 +3961,10 @@
       if (welcomeModal) welcomeModal.classList.add('hidden');
       updateProfileUI();
       selectAvatarInGrid(avatarSelector, state.avatar, false);
-      if (!state.group || VALID_GROUPS.indexOf(state.group) === -1) {
-        openSettingsModal();
-        setTimeout(function () {
-          showNoirToast('Please select your Study Group in Settings to continue.');
-        }, 100);
-      }
+      ensureGroupAssigned();
     } else {
+      applyLinkGroupAssignment();
+      renderPrecinctLabels();
       if (welcomeModal) welcomeModal.classList.remove('hidden');
     }
 
@@ -3473,7 +3987,9 @@
     startDailyCountdownLoop();
     startMusicOnFirstInteraction();
 
-    try { syncPlayerToSupabase(); } catch (e) {}
+    try {
+      syncPlayerToSupabase().then(function () { pullProgressFromSupabase(); });
+    } catch (e) {}
   }
 
   if (document.readyState === 'loading') {

@@ -10,8 +10,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:ital,wght@0,400;0,700;1,400&family=Forum&display=swap" rel="stylesheet">
   <!-- html2canvas CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
   <audio id="bg-music" src="sounds/music.mp3" loop></audio>
@@ -32,18 +34,8 @@
         <div class="avatar-option" data-avatar="images/man2.png" data-voice="sounds/man2voice.mp3"><img src="images/man2.png" alt="Man 2" onerror="this.alt='MAN2'"></div>
         <div class="avatar-option" data-avatar="images/man3.png" data-voice="sounds/man3voice.mp3"><img src="images/man3.png" alt="Man 3" onerror="this.alt='MAN3'"></div>
       </div>
-      <p class="avatar-label">STUDY GROUP</p>
-      <select id="welcome-group-selector" class="noir-select" aria-label="Study Group">
-        <option value="" disabled selected>— SELECT YOUR GROUP —</option>
-        <option value="A2 Mon Fri">A2 Mon Fri</option>
-        <option value="B1 Mon Fri">B1 Mon Fri</option>
-        <option value="B2 Start">B2 Start</option>
-        <option value="B2 Adults">B2 Adults</option>
-        <option value="Alice">Alice</option>
-        <option value="Tim">Tim</option>
-        <option value="Nikita">Nikita</option>
-      </select>
-      <button id="welcome-submit" class="tactile-btn primary-btn">SELECT STUDY GROUP TO ENTER</button>
+      <div id="welcome-precinct-badge" class="welcome-precinct-badge">OPEN PRECINCT</div>
+      <button id="welcome-submit" class="tactile-btn primary-btn">ENTER THE BUREAU</button>
     </div>
   </div>
 
@@ -122,6 +114,19 @@
       <h2 class="screen-title">CASE SETUP</h2>
       <p class="step-label">SELECT MODE</p>
       <div class="mode-cards">
+        <div class="mode-card" data-mode="stakeout">
+          <div class="mode-card-header">
+            <span class="mode-badge">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              NO TIMER
+            </span>
+          </div>
+          <h3>Stakeout</h3>
+          <p>Work on the case in your tempo as there is no timer. Lifelines are infinite but still cost points.</p>
+        </div>
         <div class="mode-card" data-mode="hotlead">
           <div class="mode-card-header">
             <span class="mode-badge">
@@ -135,19 +140,6 @@
           </div>
           <h3>Hot Lead</h3>
           <p>Answer questions before the time runs out. Lifelines are expendable.</p>
-        </div>
-        <div class="mode-card" data-mode="stakeout">
-          <div class="mode-card-header">
-            <span class="mode-badge">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-              NO TIMER
-            </span>
-          </div>
-          <h3>Stakeout</h3>
-          <p>Work on the case in your tempo as there is no timer. Lifelines are infinite but still cost points.</p>
         </div>
       </div>
       <p class="step-label">QUESTION COUNT</p>
@@ -215,42 +207,36 @@
 
   <!-- ========== UNDERCOVER SETUP SCREEN ========== -->
   <section id="screen-uc-setup" class="screen">
-    <div class="setup-container uc-setup-container">
-      <h2 class="screen-title">UNDERCOVER OPERATIONS</h2>
-      <p class="step-label uc-list-label">SELECT A MISSION</p>
-      <div id="uc-mission-grid" class="uc-mission-grid"></div>
-      <div class="setup-actions uc-setup-actions">
-        <button id="btn-uc-setup-back" class="tactile-btn secondary-btn">BACK</button>
+    <div class="uc-setup-shell">
+      <div class="uc-setup-topbar">
+        <button id="btn-uc-setup-back" class="tactile-btn uc-quit-btn">QUIT</button>
       </div>
-    </div>
-  </section>
 
-  <!-- ========== UNDERCOVER MISSION PREVIEW MODAL ========== -->
-  <div id="uc-mission-preview-modal" class="modal-overlay hidden">
-    <div class="modal-card uc-briefing-card uc-preview-card">
-      <div class="uc-briefing-header">
-        <div class="uc-briefing-portrait-wrap">
-          <img id="uc-briefing-portrait" src="" alt="Character" onerror="this.alt='CHARACTER'">
-        </div>
-        <div class="uc-briefing-header-info">
-          <h2 id="uc-briefing-name" class="uc-briefing-name">Character Name</h2>
-          <p id="uc-briefing-role" class="uc-briefing-role">Role</p>
-          <div class="uc-preview-meta">
-            <span id="uc-mission-preview-status" class="uc-preview-status">ACTIVE FILE</span>
-            <span class="uc-briefing-suspicion">
-              <span class="uc-briefing-susp-label">STARTING SUSPICION</span>
-              <span id="uc-briefing-susp-value" class="uc-briefing-susp-value">0%</span>
-            </span>
+      <div id="uc-mission-strip" class="uc-mission-strip" role="tablist" aria-label="Undercover missions"></div>
+
+      <p id="uc-swipe-hint" class="uc-swipe-hint hidden">← SWIPE DOSSIERS →</p>
+
+      <div id="uc-dossier-card" class="uc-dossier-card">
+        <div class="uc-dossier-head">
+          <div class="uc-dossier-portrait-wrap">
+            <img id="uc-dossier-portrait" src="" alt="Suspect" onerror="this.alt='NPC'">
+          </div>
+          <div class="uc-dossier-head-info">
+            <span id="uc-dossier-case-num" class="uc-dossier-case-num">CASE #1</span>
+            <h2 id="uc-dossier-name" class="uc-dossier-name">—</h2>
+            <span id="uc-dossier-suspicion" class="uc-dossier-suspicion">SUSPICION: 15%</span>
           </div>
         </div>
+        <div class="uc-dossier-body">
+          <p id="uc-dossier-briefing" class="uc-dossier-briefing"></p>
+          <span id="uc-dossier-cleared-stamp" class="uc-dossier-cleared-stamp hidden">CLEARED</span>
+        </div>
+        <div id="uc-dossier-best" class="uc-dossier-best">BEST RECORD: —</div>
       </div>
-      <div id="uc-briefing-text" class="briefing-text"></div>
-      <div class="briefing-actions">
-        <button id="btn-uc-start-mission" class="tactile-btn primary-btn">START INTERROGATION</button>
-        <button id="btn-uc-briefing-back" class="tactile-btn secondary-btn">BACK</button>
-      </div>
+
+      <button id="btn-uc-dossier-start" class="tactile-btn primary-btn uc-dossier-start-btn">START</button>
     </div>
-  </div>
+  </section>
 
   <!-- ========== UNDERCOVER TUTORIAL MODAL ========== -->
   <div id="uc-tutorial-modal" class="uc-tutorial-overlay hidden">
@@ -267,6 +253,7 @@
 
   <!-- ========== UNDERCOVER GAMEPLAY SCREEN ========== -->
   <section id="screen-uc-game" class="screen">
+    <div id="uc-feedback-badge" class="uc-feedback-badge hidden" aria-live="polite"></div>
     <div class="uc-status-bar">
       <div class="status-badges uc-status-badges">
         <span id="uc-step-progress">1 / 5</span>
@@ -327,6 +314,12 @@
         <div class="result-item"><span>IDEAL REPLIES</span><strong id="uc-final-ideal">0</strong></div>
         <div class="result-item"><span>OUTCOME</span><strong id="uc-final-outcome">Cleared</strong></div>
       </div>
+      <div id="uc-end-rank-progress-wrap" class="end-rank-progress-wrap">
+        <div id="uc-end-rank-progress-label" class="end-rank-progress-label">0 PTS TO NEXT RANK</div>
+        <div class="end-rank-progress-bar">
+          <div id="uc-end-rank-progress-fill" class="end-rank-progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
       <div class="results-actions">
         <button id="btn-uc-run-again" class="tactile-btn primary-btn">RUN AGAIN</button>
         <button id="btn-uc-main-menu" class="tactile-btn secondary-btn">MAIN MENU</button>
@@ -355,6 +348,12 @@
         <div class="result-item"><span>ACCURACY</span><strong id="final-accuracy">0%</strong></div>
         <div class="result-item"><span>BEST STREAK</span><strong id="final-streak">0</strong></div>
         <div class="result-item"><span>AVG. RESPONSE TIME</span><strong id="final-avg-time">0s</strong></div>
+      </div>
+      <div id="end-rank-progress-wrap" class="end-rank-progress-wrap">
+        <div id="end-rank-progress-label" class="end-rank-progress-label">0 PTS TO NEXT RANK</div>
+        <div class="end-rank-progress-bar">
+          <div id="end-rank-progress-fill" class="end-rank-progress-fill" style="width: 0%;"></div>
+        </div>
       </div>
       <div class="results-actions">
         <button id="btn-run-again" class="tactile-btn primary-btn">RUN AGAIN</button>
@@ -408,6 +407,21 @@
           <option value="Tim">Tim</option>
           <option value="Nikita">Nikita</option>
         </select>
+      </div>
+      <div class="settings-precinct-row">
+        <span>ASSIGNED PRECINCT:</span>
+        <strong id="settings-group-label">—</strong>
+      </div>
+      <div class="settings-recovery-block">
+        <p class="settings-recovery-title">PROGRESS RECOVERY</p>
+        <div class="settings-recovery-actions">
+          <button id="btn-copy-recovery" class="tactile-btn secondary-btn recovery-btn">COPY RECOVERY CODE</button>
+          <button id="btn-open-restore" class="tactile-btn secondary-btn recovery-btn">RESTORE</button>
+        </div>
+        <div id="restore-code-box" class="restore-code-box hidden">
+          <input type="text" id="restore-code-input" class="restore-code-input" placeholder="Paste recovery code" autocomplete="off">
+          <button id="btn-apply-restore" class="tactile-btn primary-btn recovery-apply-btn">APPLY</button>
+        </div>
       </div>
       <button id="btn-quit-game" class="tactile-btn danger-btn hidden">QUIT CASE TO MAIN MENU</button>
       <hr class="separator">
@@ -494,6 +508,11 @@
         <button class="precinct-tab" data-board-tab="all">ALL DETECTIVES</button>
       </div>
       <div id="precinct-board-status" class="precinct-board-status">LOADING...</div>
+      <div id="precinct-board-empty" class="precinct-board-empty hidden">
+        <div class="precinct-empty-stamp">NO RECORDS ON FILE</div>
+        <p class="precinct-empty-text">No detectives reported in yet. Share the precinct link with your study group.</p>
+        <button id="btn-share-board-link" class="tactile-btn primary-btn precinct-share-btn">SHARE LINK</button>
+      </div>
       <div id="precinct-board-list" class="precinct-board-list"></div>
     </div>
   </div>
@@ -543,6 +562,6 @@
   <script src="questions.js?v=17"></script>
   <script src="undercover.js?v=17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="game.js?v=24"></script>
+  <script src="game.js?v=27"></script>
 </body>
 </html>
